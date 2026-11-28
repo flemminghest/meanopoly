@@ -215,3 +215,5 @@
 .introReady .introStage h1,.introReady .introStage p,.introReady .introBoard,.introReady .introMea,.introReady .introRainbow{animation:none!important;opacity:1;visibility:visible}.introReady .introMea{transform:translateX(-50%)}
 @keyframes introRainbowIn{from{opacity:0;scale:.6}to{opacity:.75;scale:1}}@keyframes introSweetIn{from{opacity:0;transform:translateY(80px) scale(.1) rotate(-60deg)}to{opacity:1;transform:none}}@keyframes introFloat{from{transform:translateY(-10px) rotate(-9deg)}to{transform:translateY(12px) rotate(9deg)}}@keyframes introLogo{0%{opacity:0;scale:.3}65%{opacity:1;scale:1.1}100%{opacity:1;scale:1}}@keyframes introBoardIn{0%{opacity:0;transform:perspective(900px) rotateX(65deg) scale(.18) translateY(130px)}65%{opacity:1;transform:perspective(900px) rotateX(-5deg) scale(1.06)}100%{opacity:1;transform:none}}
 @media(prefers-reduced-motion:reduce){.meaIntro *{animation:none!important;transition:none!important}}
+
+.introSound{position:absolute;z-index:3;left:15px;top:15px;border:1px solid #fff;border-radius:25px;padding:10px 15px;background:#fff9;color:#713856;cursor:pointer;font-weight:700}
