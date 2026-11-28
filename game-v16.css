@@ -217,3 +217,49 @@
 @media(prefers-reduced-motion:reduce){.meaIntro *{animation:none!important;transition:none!important}}
 
 .introSound{position:absolute;z-index:3;left:15px;top:15px;border:1px solid #fff;border-radius:25px;padding:10px 15px;background:#fff9;color:#713856;cursor:pointer;font-weight:700}
+
+/* Character-first intro: approved portrait remains the source, with a masked wink and articulated overlay. */
+.heroIntro26{background:radial-gradient(ellipse at 50% 36%,#fffbe5 0%,#ffe0ef 32%,#e1c5ff 64%,#a7e8ed 100%)}
+.heroIntro26 .introRainbow{top:0;opacity:.8;width:min(122vw,1200px)}
+.heroSun{position:absolute;inset:-70%;background:repeating-conic-gradient(from 0deg at 50% 50%,#fffbd855 0deg 8deg,transparent 8deg 23deg);animation:heroSunSpin 28s linear infinite}
+.heroScene{position:absolute;inset:0;display:grid;place-items:center;z-index:2;pointer-events:none}
+.heroHalo{position:absolute;top:44%;left:50%;width:min(65vh,72vw);aspect-ratio:1;border-radius:50%;transform:translate(-50%,-50%);background:radial-gradient(circle,#fffbe9 0%,#fff6c6aa 34%,#fff2ba44 55%,transparent 72%)}
+.heroPortrait{position:absolute;left:50%;top:47%;height:min(77vh,780px);width:auto;aspect-ratio:164/351;transform:translate(-50%,-50%);filter:drop-shadow(0 16px 20px #8c426b60);z-index:2}
+.heroFigure{position:absolute;inset:0;isolation:isolate;transform-origin:50% 94%}
+.heroFigure img,.heroThumb{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block}
+.heroOriginal{border-radius:47% 47% 13% 13% / 23% 23% 8% 8%;clip-path:polygon(0 18%,4% 9%,15% 3%,34% 0,66% 0,87% 6%,96% 15%,100% 31%,100% 92%,96% 99%,4% 99%,0 92%)}
+.heroWink{clip-path:polygon(34% 17%,56% 17%,60% 26%,55% 29%,35% 28%,32% 23%);opacity:0}
+.heroThumb{opacity:0;transform-origin:39% 39%;transform:rotate(-38deg) scale(.65)}
+.heroTwinkle{position:absolute;top:22%;left:0;font-size:clamp(25px,6vh,65px);color:#fff9ae;text-shadow:0 0 10px #ffb52d,0 0 30px #fff;opacity:0}
+.heroGarden{position:absolute;inset:0;z-index:1;pointer-events:none}.heroGarden span{position:absolute;left:var(--x);bottom:-1%;font-size:var(--size);filter:drop-shadow(0 5px 5px #a65c8444);transform-origin:50% 100%;opacity:0}
+.heroReveal{position:absolute;inset:0;display:grid;place-items:center;z-index:5;opacity:0;visibility:hidden;pointer-events:none}
+.heroBoard{position:absolute;width:min(56vh,70vw);aspect-ratio:1;right:6%;bottom:4%;background-position:center;background-size:cover;border:5px solid #fff0b1;border-radius:6%;transform:rotate(7deg);box-shadow:0 12px 0 #ac78a4,0 20px 38px #743d7755}
+.heroSign{position:absolute;left:50%;top:45%;width:min(76vw,720px);transform:translate(-50%,-50%);text-align:center;border:7px solid #ffeaa0;border-radius:44px;padding:clamp(10px,3vh,30px) 18px;background:radial-gradient(ellipse at top,#fff6e2,#ffd4e6 60%,#e6b4f2);box-shadow:0 8px 0 #b87981,0 15px 35px #934a8066,inset 0 0 0 4px #fff9ed,0 0 32px #ffecab;pointer-events:auto}
+.heroCrown{font-size:clamp(22px,4vh,42px);letter-spacing:.2em;color:#e8a83e;text-shadow:0 2px #fff,0 0 18px #fff3a5}
+.heroSign h1{margin:0;font-size:clamp(38px,8vw,98px);font-weight:1000;letter-spacing:-.06em;color:#fff8ce;-webkit-text-stroke:1px #b15e7c;text-shadow:0 4px #d77d9b,0 8px #9d527e,0 10px 14px #9f5b8a77}
+.heroSign p{font-size:clamp(15px,2.6vw,25px);font-weight:900;margin:.5em 0 1em}
+.heroBurst{position:absolute;inset:0;z-index:6;pointer-events:none}.heroBurst i{position:absolute;left:45%;top:36%;font-style:normal;font-size:clamp(18px,3vw,37px);color:#fff7b0;text-shadow:0 0 10px #ffae38,0 0 20px white;opacity:0}
+.heroRunning .heroPortrait{animation:heroCamera26 10s both}
+.heroRunning .heroFigure{animation:heroBreathe26 2.7s ease-in-out infinite}
+.heroRunning .heroWink{animation:heroWink26 10s both}
+.heroRunning .heroThumb{animation:heroThumb26 10s both}
+.heroRunning .heroTwinkle{animation:heroTwinkle26 10s both}
+.heroRunning .heroGarden span{animation:heroBloom26 1.35s var(--delay) both}
+.heroRunning .heroBurst i{animation:heroFirework26 1.6s var(--delay) both}
+.heroRunning .heroReveal{animation:heroReveal26 2s 8s both}
+.heroIntro26:not(.introReady) .heroReveal{pointer-events:none}
+.heroIntro26.introReady .heroReveal{animation:none!important;visibility:visible;opacity:1;pointer-events:auto}
+.heroIntro26.introReady .heroPortrait{animation:none!important;left:17%;top:53%;height:58vh}
+.heroIntro26.introReady .heroWink,.heroIntro26.introReady .heroThumb{animation:none!important;opacity:0}
+.heroIntro26.introReady .heroGarden span{opacity:1;animation:none;transform:none}
+@keyframes heroSunSpin{to{transform:rotate(360deg)}}
+@keyframes heroCamera26{0%{opacity:0;transform:translate(-50%,-50%) scale(.52)}18%{opacity:1;transform:translate(-50%,-50%) scale(1.04)}30%,73%{opacity:1;transform:translate(-50%,-50%) scale(1)}100%{left:17%;top:53%;height:58vh;transform:translate(-50%,-50%)}}
+@keyframes heroBreathe26{0%,100%{transform:rotate(-.8deg) scale(1)}50%{transform:rotate(.8deg) scale(1.012,1.018)}}
+@keyframes heroWink26{0%,63%,70%,100%{opacity:0}64%,68%{opacity:1}}
+@keyframes heroThumb26{0%,54%{opacity:0;transform:rotate(-38deg) scale(.65)}57%{opacity:1;transform:rotate(-25deg) scale(.85)}63%{opacity:1;transform:rotate(4deg) scale(1.04)}67%,76%{opacity:1;transform:none}81%,100%{opacity:0;transform:rotate(-22deg) scale(.85)}}
+@keyframes heroTwinkle26{0%,63%{opacity:0;transform:scale(.1)}66%{opacity:1;transform:scale(1.55) rotate(20deg)}74%,100%{opacity:0;transform:scale(.6) rotate(90deg)}}
+@keyframes heroBloom26{0%{opacity:0;transform:translateY(50%) scale(.1)}75%{opacity:1;transform:scale(1.17)}100%{opacity:1;transform:none}}
+@keyframes heroFirework26{0%{opacity:0;transform:scale(.2)}20%{opacity:1}100%{opacity:0;transform:translate(var(--dx),var(--dy)) rotate(150deg) scale(.3)}}
+@keyframes heroReveal26{0%{visibility:visible;opacity:0;transform:translateY(12vh) scale(.4)}65%{visibility:visible;opacity:1;transform:translateY(-1vh) scale(1.05)}100%{visibility:visible;opacity:1;transform:none}}
+@media(max-width:650px){.heroSign{width:83vw;top:50%}.heroBoard{right:2%;bottom:5%;width:42vw}.heroIntro26.introReady .heroPortrait{left:16%;height:43vh;top:70%}.heroGarden span{font-size:2rem}}
+@media(prefers-reduced-motion:reduce){.heroIntro26 .heroReveal{visibility:visible;opacity:1}.heroIntro26 .heroPortrait{opacity:1}.heroIntro26 .heroGarden span{opacity:1}.heroIntro26 .heroWink,.heroIntro26 .heroThumb{opacity:0}}

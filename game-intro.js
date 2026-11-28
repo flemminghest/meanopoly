@@ -21,20 +21,36 @@ function introOverture(){
 }
 
 window.MeaIntro=function(onPlay){
- const main=document.querySelector('main'),board=document.getElementById('board'),source=document.getElementById('meaSprite');
- const root=document.createElement('section');root.className='meaIntro';root.setAttribute('role','dialog');root.setAttribute('aria-modal','true');root.setAttribute('aria-label','Velkommen til MeaNopoli');
- root.innerHTML='<div class="introSky" aria-hidden="true"><div class="introRainbow"></div></div><div class="introSweets" aria-hidden="true"></div><div class="introStage"><h1>MeaNopoli</h1><p>En magisk verden venter!</p><div class="introBoard"><div class="introMea"></div></div><button class="introPlay" type="button" hidden>SPIL <span aria-hidden="true">★</span></button></div><button type="button" class="introSkip">Spring intro over</button>';
+ const main=document.querySelector('main'),board=$('board'),source=$('meaSprite');
+ const root=document.createElement('section');root.className='meaIntro heroIntro26';root.setAttribute('role','dialog');root.setAttribute('aria-modal','true');root.setAttribute('aria-label','Velkommen til MeaNopoli');
+ root.innerHTML=`<div class="introSky" aria-hidden="true"><div class="introRainbow"></div><div class="heroSun"></div></div>
+ <div class="heroGarden" aria-hidden="true"></div><div class="introSweets" aria-hidden="true"></div>
+ <div class="heroScene"><div class="heroHalo"></div><div class="heroPortrait" aria-label="Mea">
+ <div class="heroFigure"><img class="heroOriginal" alt="Mea i sin sorte kjole"><img class="heroWink" alt="" aria-hidden="true">
+ <svg class="heroThumb" viewBox="0 0 164 351" aria-hidden="true">
+ <defs><linearGradient id="heroSleeve" x1="0" x2="1" y1="0" y2="1"><stop stop-color="#62554e"/><stop offset=".48" stop-color="#302924"/><stop offset="1" stop-color="#171514"/></linearGradient><linearGradient id="heroSkin" x1="0" y1="0" x2="1" y2=".8"><stop stop-color="#ffe1ac"/><stop offset=".55" stop-color="#f6af74"/><stop offset="1" stop-color="#bc7048"/></linearGradient></defs>
+ <g stroke-linejoin="round"><path d="M66 137 Q59 131 51 139 L35 155 Q30 159 25 151 L20 129 L35 124 L44 140 L58 132 Q64 130 66 137Z" fill="url(#heroSleeve)" stroke="#382b26" stroke-width="1.4"/>
+ <path d="M20 132 Q27 135 36 130 L34 123 L19 124Z" fill="#51423a" stroke="#382b26"/>
+ <path d="M20 126 Q14 124 13 118 L11 106 Q10 101 14 98 Q17 96 21 100 L22 91 Q23 86 27 87 Q31 88 30 94 L29 101 Q39 98 41 104 Q44 109 41 112 Q44 117 39 120 Q38 125 32 125 L24 128Z" fill="url(#heroSkin)" stroke="#a96843" stroke-width="1.15"/>
+ <path d="M24 104 Q31 101 37 104 M25 110 Q34 106 40 110 M26 116 Q34 112 39 115" fill="none" stroke="#d88c59" stroke-linecap="round" stroke-width="1.15"/>
+ <path d="M16 104 Q14 110 17 116 M25 91 L24 98" fill="none" stroke="#ffe4bb" stroke-linecap="round" stroke-width="1.8"/></g></svg>
+ </div><div class="heroTwinkle" aria-hidden="true">✦</div></div>
+ <div class="heroReveal"><div class="heroBoard" aria-hidden="true"></div><div class="heroSign"><div class="heroCrown" aria-hidden="true">✦ ★ ✦</div><h1>MeaNopoli</h1><p>Et magisk eventyr venter!</p><button class="introPlay" type="button" hidden>SPIL <span aria-hidden="true">★</span></button></div></div></div>
+ <div class="heroBurst" aria-hidden="true"></div><button type="button" class="introSound">♫ Intro med lyd</button><button type="button" class="introSkip">Spring intro over</button>`;
  document.body.append(root);main.inert=true;
- const art=root.querySelector('.introBoard');art.style.backgroundImage=getComputedStyle(board).backgroundImage;
- const mea=source.cloneNode(false);mea.removeAttribute('id');mea.alt='';root.querySelector('.introMea').append(mea);
- const sweets=root.querySelector('.introSweets'),icons=['🍭','🍬','⭐','🌸','🌼','✨','💗','🧁','🌺','🍩'];
- for(let i=0;i<46;i++){const s=document.createElement('span');s.textContent=icons[i%icons.length];s.style.setProperty('--x',((i*37)%100)+'%');s.style.setProperty('--y',((i*23)%96)+'%');s.style.setProperty('--delay',((i%13)*.21)+'s');s.style.setProperty('--size',(1.3+(i%5)*.54)+'rem');sweets.append(s)}
- const play=root.querySelector('.introPlay'),skip=root.querySelector('.introSkip');
- let timer,finished=false,overture=null;const sound=document.createElement('button');sound.type='button';sound.className='introSound';sound.textContent='♫ Intro med lyd';root.append(sound);
- function startMusic(){if(finished||overture)return;try{overture=introOverture();sound.hidden=true}catch(e){console.warn('Intro audio unavailable',e)}}
- sound.onclick=()=>{startMusic();};
- function reveal(){if(finished)return;finished=true;clearTimeout(timer);sound.hidden=true;root.classList.add('introReady');play.hidden=false;skip.hidden=true;play.focus({preventScroll:true})}
+ root.querySelector('.heroOriginal').src=source.src;root.querySelector('.heroWink').src=blinkArt;
+ root.querySelector('.heroBoard').style.backgroundImage=getComputedStyle(board).backgroundImage;
+ const icons=['🍭','🍬','🌸','🌼','⭐','🧁','🌺','🍩','💗','✨','🌷','🍒'];
+ const sweets=root.querySelector('.introSweets'),garden=root.querySelector('.heroGarden'),burst=root.querySelector('.heroBurst');
+ for(let i=0;i<54;i++){const el=document.createElement('span');el.textContent=icons[i%icons.length];const side=i%2;el.style.setProperty('--x',(side?68+(i*17)%31:(i*17)%32)+'%');el.style.setProperty('--y',((i*29)%94)+'%');el.style.setProperty('--delay',((i%13)*.19)+'s');el.style.setProperty('--size',(1.3+(i%5)*.65)+'rem');sweets.append(el)}
+ for(let i=0;i<24;i++){const el=document.createElement('span');el.textContent=['🌸','🌷','🍭','🌺','🌼','🍬'][i%6];el.style.setProperty('--x',(i*4.35)+'%');el.style.setProperty('--size',(2.6+(i%4)*.85)+'rem');el.style.setProperty('--delay',((i%8)*.12)+'s');garden.append(el)}
+ for(let i=0;i<38;i++){const el=document.createElement('i');el.textContent=['★','✦','💗','✧'][i%4];const a=i*Math.PI*2/38;el.style.setProperty('--dx',Math.cos(a)*(140+i%5*35)+'px');el.style.setProperty('--dy',Math.sin(a)*(120+i%6*27)+'px');el.style.setProperty('--delay',(6.35+i%5*.09)+'s');burst.append(el)}
+ const play=root.querySelector('.introPlay'),skip=root.querySelector('.introSkip'),sound=root.querySelector('.introSound');
+ const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;let timer,finished=false,overture=null;
+ function reveal(){if(finished)return;finished=true;clearTimeout(timer);root.classList.add('introReady');play.hidden=false;skip.hidden=true;sound.hidden=true;play.focus({preventScroll:true})}
+ function run(){clearTimeout(timer);root.classList.remove('heroRunning');void root.offsetWidth;root.classList.add('heroRunning');timer=setTimeout(reveal,reduced?0:10000)}
+ sound.onclick=()=>{if(finished)return;try{overture=introOverture();sound.hidden=true;run()}catch(e){console.warn('Intro audio unavailable',e)}};
  skip.onclick=()=>{overture?.stop();reveal()};play.onclick=()=>{overture?.stop();root.remove();main.inert=false;onPlay()};
- root.addEventListener('keydown',e=>{if(e.key==='Tab'){e.preventDefault();(finished?play:document.activeElement===skip&&!sound.hidden?sound:skip).focus()}if(e.key==='Escape')reveal()});
- skip.focus({preventScroll:true});timer=setTimeout(reveal,matchMedia('(prefers-reduced-motion: reduce)').matches?0:10000);
+ root.addEventListener('keydown',e=>{if(e.key==='Tab'){e.preventDefault();(finished?play:document.activeElement===skip&&!sound.hidden?sound:skip).focus()}if(e.key==='Escape')skip.click()});
+ sound.focus({preventScroll:true});run();
 };
