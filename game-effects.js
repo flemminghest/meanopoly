@@ -18,7 +18,17 @@ const GameEffects=(()=>{
   resize();window.addEventListener('resize',resize);shadow=add('div','pawnShadow17');shadow.setAttribute('aria-hidden','true');modalFx=add('div','modalFx17',null,null,$('modal'));modalFx.setAttribute('aria-hidden','true');[blinkArt,waveArt].forEach(src=>{const p=new Image();p.src=src});
   const ambient=add('div','ambient16');ambient.setAttribute('aria-hidden','true');
   [[29,24],[72,26],[31,69],[71,65],[45,23],[57,70]].forEach(([x,y],i)=>{const p=add('i','',x*8.5,y*8.5,ambient);p.textContent=i%2?'·':'✧';p.style.animationDelay=(i*.91)+'s'});
-  prepareWalkArt();scheduleBlink(650);
+  prepareWalkArt();scheduleBlink(650);decorateQuestionFrame();
+  import('./mea-3d.js').then(m=>m.mountMea(pawn,$('pawnArt'))).catch(error=>console.warn('Mea 3D unavailable; original artwork retained',error));
+ }
+ function decorateQuestionFrame(){
+  const panel=$('modal').querySelector('.panel');if(!panel)return;
+  const frame=add('div','questionFrame20',null,null,panel);frame.setAttribute('aria-hidden','true');
+  const colors=['#ffe788','#ff8dbb','#a8f5e6','#d7b9ff'];
+  const bulb=(x,y,i)=>{const b=add('i','frameBulb20',null,null,frame);b.style.left=x+'%';b.style.top=y+'%';b.style.setProperty('--bulb',colors[i%4]);b.style.animationDelay=-(i%5)*.24+'s'};
+  for(let i=0;i<9;i++){bulb(5+i*11.25,0,i);bulb(5+i*11.25,100,i+2)}
+  for(let i=1;i<5;i++){bulb(0,i*20,i+1);bulb(100,i*20,i+3)}
+  [['🍭',0,0,-18],['⭐',100,0,12],['🍬',0,100,-12],['🍭',100,100,16],['✦',25,0,0],['✦',75,100,0]].forEach(([icon,x,y,angle],i)=>{const d=add('span','frameCandy20',null,null,frame);d.textContent=icon;d.style.left=x+'%';d.style.top=y+'%';d.style.setProperty('--angle',angle+'deg');d.style.animationDelay=-(i%3)*.7+'s'});
  }
  function blinkOnce(double=false){
   if(document.hidden||gestureActive)return;
@@ -54,7 +64,7 @@ const GameEffects=(()=>{
  }
  function stopWalkArt(){if(walkRaf)cancelAnimationFrame(walkRaf);walkRaf=0;pawn.classList.remove('walkRendered18')}
  function startWalkArt(direction){
-  if(!walkFrames||!walkContext||reduced||typeof requestAnimationFrame!=='function')return;
+  if(pawn.classList.contains('mea3dReady')||!walkFrames||!walkContext||reduced||typeof requestAnimationFrame!=='function')return;
   stopWalkArt();const start=performance.now(),{frameData,out,weights,w,h}=walkFrames;let lastDraw=-Infinity;
   function draw(now){
    if(!pawn.classList.contains('walking18')){stopWalkArt();return}
@@ -76,7 +86,7 @@ const GameEffects=(()=>{
   walkRaf=requestAnimationFrame(draw)
  }
  function gesture(wave=true){stopGesture();gestureActive=true;if(wave){$('meaSprite').src=waveArt;fresh(pawn,'wave')}else fresh(pawn,'idleJoy');gestureTimer=setTimeout(stopGesture,1660)}
- function reset(){stopGesture();stopWalkArt();pawn.classList.remove('walking18','walkReady18','walkBrake18');clearModalFx();if(shadow)shadow.classList.remove('jumping');pawn.classList.remove('hop','anticipate','cheer','gentle','victory16');$('glow').classList.remove('on','landing');board.classList.remove('camera16');die.classList.remove('landed16','result');cube.classList.remove('landed');cube.style.transform='rotateX(-15deg) rotateY(20deg)';$('dieLabel').hidden=true}
+ function reset(){stopGesture();stopWalkArt();pawn.classList.remove('walking18','walkReady18','walkBrake18');clearModalFx();if(shadow)shadow.classList.remove('jumping');pawn.classList.remove('hop','anticipate','cheer','gentle','victory16','arrival20');$('glow').classList.remove('on','landing');board.classList.remove('camera16');die.classList.remove('landed16','result');cube.classList.remove('landed');cube.style.transform='rotateX(-15deg) rotateY(20deg)';$('dieLabel').hidden=true}
  function position(pos,light=true){const [x,y]=xy[pos];put(pawn,x,y-23);if(shadow)put(shadow,x,y);put($('glow'),x,y);$('glow').classList.toggle('on',light)}
  function burst(x,y,icons=['✦','★','✨'],count=20){
   count=Math.min(count,reduced?4:35,Math.max(0,170-activeParticles));
@@ -115,7 +125,7 @@ const GameEffects=(()=>{
   GameAudio.diceResult();
  }
  function cheer(cls='cheer'){stopGesture();fresh(pawn,cls)}
- function uncheer(){pawn.classList.remove('cheer','gentle','victory16')}
+ function uncheer(){pawn.classList.remove('cheer','gentle','victory16','arrival20')}
  async function hop(from,to,j){
   const [ox,oy]=xy[from],[x,y]=xy[to],direction=x<ox?-1:x>ox?1:y<oy?-1:1;
   pawn.classList.remove('hop','settle17','walkBrake18');pawn.style.setProperty('--walk-dir',String(direction));
@@ -141,7 +151,8 @@ const GameEffects=(()=>{
   const [x,y]=xy[pos];$('glow').classList.add('on','landing');tilePulse(x,y,true);ring(x,y);ring(x,y,210);ring(x,y,440);burst(x,y,['✦','★','✨','💗'],32);
   const b=add('span','tile-message',Math.max(125,Math.min(725,x)),Math.max(55,y-48));b.textContent=stop.name+'!';remove(b,1800);
   board.style.setProperty('--camera-x',x/8.5+'%');board.style.setProperty('--camera-y',y/8.5+'%');board.classList.add('camera16');
-  GameAudio.land();GameAudio.voice(stop.name==='Få McNuggets'?'laughter':'anime gasp');cheer();
+  GameAudio.land();GameAudio.voice(stop.name==='Få McNuggets'?'laughter':'anime gasp');stopGesture();fresh(pawn,'arrival20');
+  await wait(1550);pawn.classList.remove('arrival20');
   if(stop.name==='Få McNuggets')await nuggets();else{const icons=stop.name==='Havearbejde'?['🌱','🌸','🦋']:stop.name==='Drivhus'?['🌿','🌼','✨']:stop.name==='Gamle dage'?['✦','📷','🕰️']:['💗','✨','★'];for(let i=0;i<3;i++){await wait(400);burst(x,y,icons,12)}await wait(350)}
   uncheer();board.classList.remove('camera16');await wait(260);
  }
