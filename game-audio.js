@@ -9,7 +9,7 @@ function setupMusic(){
  musicSelect=document.createElement('select');musicSelect.id='musicTrack18';musicSelect.setAttribute('aria-label','Vælg baggrundsmusik');
  for(const [value,label] of [['steelpan','Steelpan Island'],['classic','Original musik']]){const option=document.createElement('option');option.value=value;option.textContent=label;musicSelect.append(option)}
  musicSelect.value='steelpan';musicSelect.onchange=()=>selectMusic(musicSelect.value);wrap.append(musicSelect);tools.insertBefore(wrap,$('load'));
- $('load').textContent='Egen musik…';const version=tools.querySelector('span');if(version)version.textContent='Version 1.9 · Karakterlyde: Cici Fyre · Bright Female';
+ $('load').textContent='Egen musik…';const version=tools.querySelector('span');if(version)version.textContent='Version 2.2 · Karakterlyde: Cici Fyre · Bright Female';
  music.loop=true;selectMusic('steelpan');
 }
 function selectMusic(track,customUrl=null){
