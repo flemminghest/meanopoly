@@ -33,10 +33,10 @@
  async function choose(stop,index,button){
   if(phase!=='question')return;phase='answering';stopIdle();
   try{
-   const correct=index===stop.correct;if(correct)score++;[...answers.children].forEach(b=>b.disabled=true);button.classList.add('chosen',correct?'correct':'incorrect');A.click();A.answer(correct);A.voice(correct?'laughter':'wrong');E.cheer(correct?'cheer':'gentle');$('feedback').textContent=correct?'★ Rigtigt! ★':'Aksi Baksi! Godt gået alligevel ♥';E.modalBurst('answer',button);
+   const correct=index===stop.correct;if(correct)score++;[...answers.children].forEach(b=>b.disabled=true);button.classList.add('chosen',correct?'correct':'incorrect');A.click();A.answer(correct);A.voice(correct?'laughter':'wrong');E.cheer(correct?'cheer':'gentle');$('feedback').textContent=correct?'★ Rigtigt! ★':'Godt gået alligevel ♥';E.modalBurst('answer',button);
    await E.wait(1800);E.uncheer();modal.classList.add('closing');A.close();await E.wait(350);modal.hidden=true;E.clearModalFx();modal.classList.remove('closing');turn++;progress();$('glow').classList.remove('on','landing');
    if(turn===route.length){await finale();return}
-   phase='ready';$('status').textContent='Klar til næste stop?';rollButton.textContent='Kast terningen 🎲';rollButton.disabled=false;rollButton.focus({preventScroll:true});scheduleIdle();
+   phase='ready';$('status').textContent='Klar til næste stop?';rollButton.textContent='Rul med Tha ternings';rollButton.disabled=false;rollButton.focus({preventScroll:true});scheduleIdle();
   }catch(e){fail(e)}
  }
  async function finale(){
@@ -44,7 +44,7 @@
   $('counter').textContent=route.length+' af '+route.length+' spørgsmål';$('heading').textContent='MeaNopoli';$('theme').textContent='🏆';$('question').textContent='Hurra! Du og Mea klarede alle fem spørgsmål!';$('feedback').textContent='Tak for spillet! ♥';answers.replaceChildren();
   const replay=document.createElement('button');replay.type='button';replay.textContent='Spil igen ✨';replay.onclick=restart;answers.append(replay);modal.classList.add('victory');modal.hidden=false;A.voice('thank you');E.modalBurst('victory');phase='finished';setTimeout(()=>{if(phase==='finished')replay.focus({preventScroll:true})},600)
  }
- function restart(){if(phase!=='finished')return;stopIdle();A.stopVoice();A.click();modal.hidden=true;modal.classList.remove('victory','closing');turn=0;pos=0;score=0;started=false;E.reset();E.position(0,false);progress();phase='ready';$('status').textContent='Klar til en ny magisk omgang?';rollButton.textContent='Start spillet ✨';rollButton.disabled=false;rollButton.focus({preventScroll:true});scheduleIdle()}
+ function restart(){if(phase!=='finished')return;stopIdle();A.stopVoice();A.click();modal.hidden=true;modal.classList.remove('victory','closing');turn=0;pos=0;score=0;started=false;E.reset();E.position(0,false);progress();phase='ready';$('status').textContent='Klar til en ny magisk omgang?';rollButton.textContent='Rul med Tha ternings';rollButton.disabled=false;rollButton.focus({preventScroll:true});scheduleIdle()}
  E.init();E.position(0,false);progress();if(!valid){phase='error';rollButton.disabled=true;$('status').textContent='Konfigurationen skal have fem gyldige spørgsmål og terningkast.'}else scheduleIdle()
  rollButton.onclick=roll;$('mute').onclick=A.toggleSfx;$('musicMute').onclick=A.toggleMusic;
  $('full').onclick=()=>{A.click();if(document.fullscreenElement)document.exitFullscreen?.();else document.documentElement.requestFullscreen?.().catch(()=>{})};
