@@ -1,0 +1,40 @@
+name: Publish MeaNopoli
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: meanopoly-pages
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate game files
+        run: |
+          test -s index.html
+          test -s board-faren.svg
+          grep -q 'board-faren.svg' index.html
+          grep -q 'Flæskedyret' game-config.js
+          grep -q 'Aksi baksi' game-config.js
+          node --check game.js
+          node --check game-effects.js
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: .
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy
+        id: deployment
+        uses: actions/deploy-pages@v4
