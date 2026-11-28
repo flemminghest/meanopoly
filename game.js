@@ -34,7 +34,7 @@
   if(phase!=='question')return;phase='answering';stopIdle();
   try{
    const correct=index===stop.correct;if(correct)score++;[...answers.children].forEach(b=>b.disabled=true);button.classList.add('chosen',correct?'correct':'incorrect');A.click();A.answer(correct);A.voice(correct?'laughter':'wrong');E.cheer(correct?'cheer':'gentle');$('feedback').textContent=correct?'★ Rigtigt! ★':'Godt gået alligevel ♥';E.modalBurst('answer',button);
-   await E.wait(1800);E.uncheer();modal.classList.add('closing');A.close();await E.wait(350);modal.hidden=true;E.clearModalFx();modal.classList.remove('closing');turn++;progress();$('glow').classList.remove('on','landing');
+   if(correct){await E.correctCelebration(pos,button)}else await E.wait(1800);E.uncheer();modal.classList.add('closing');A.close();await E.wait(350);modal.hidden=true;E.clearModalFx();modal.classList.remove('closing');turn++;progress();$('glow').classList.remove('on','landing');
    if(turn===route.length){await finale();return}
    phase='ready';$('status').textContent='Klar til næste stop?';rollButton.textContent='Rul med Tha ternings';rollButton.disabled=false;rollButton.focus({preventScroll:true});scheduleIdle();
   }catch(e){fail(e)}

@@ -90,7 +90,8 @@ const GameEffects=(()=>{
  }
  function gesture(wave=true){stopGesture();gestureActive=true;if(wave){$('meaSprite').src=waveArt;fresh(pawn,'wave')}else fresh(pawn,'idleJoy');gestureTimer=setTimeout(stopGesture,1660)}
  function reset(){stopGesture();stopWalkArt();pawn.classList.remove('walking18','walkReady18','walkBrake18');clearModalFx();if(shadow)shadow.classList.remove('jumping');pawn.classList.remove('hop','anticipate','cheer','gentle','victory16','arrival20');$('glow').classList.remove('on','landing');board.classList.remove('camera16');die.classList.remove('landed16','result');cube.classList.remove('landed');cube.style.transform='rotateX(-15deg) rotateY(20deg)';$('dieLabel').hidden=true}
- function position(pos,light=true){const [x,y]=xy[pos];put(pawn,x,y-23);if(shadow)put(shadow,x,y);put($('glow'),x,y);$('glow').classList.toggle('on',light)}
+ function pawnY(y){const height=pawn.offsetHeight/Math.max(1,board.clientHeight)*850;return Math.max(y-23,height+24, y<150?285:0)}
+ function position(pos,light=true){const [x,y]=xy[pos];put(pawn,x,pawnY(y));if(shadow)put(shadow,x,pawnY(y)+23);put($('glow'),x,y);$('glow').classList.toggle('on',light)}
  function burst(x,y,icons=['✦','★','✨'],count=20){
   count=Math.min(count,reduced?4:35,Math.max(0,170-activeParticles));
   for(let i=0;i<count;i++){const e=add('span','spark',x,y);e.setAttribute('aria-hidden','true');e.textContent=icons[i%icons.length];const a=Math.random()*Math.PI*2,r=28+Math.random()*Math.min(135,board.clientWidth*.18);e.style.setProperty('--dx',Math.cos(a)*r+'px');e.style.setProperty('--dy',Math.sin(a)*r+'px');activeParticles++;setTimeout(()=>{e.remove();activeParticles--},reduced?400:1420)}
@@ -111,6 +112,15 @@ const GameEffects=(()=>{
    p.style.left=cx/bounds.width*100+'%';p.style.top=cy/bounds.height*100+'%';
    p.style.setProperty('--dx',Math.cos(angle)*(26+Math.random()*62)+'px');p.style.setProperty('--dy',Math.sin(angle)*(26+Math.random()*62)-22+'px');p.style.setProperty('--delay',(i%6)*35+'ms');p.style.setProperty('--spin',(-80+Math.random()*160)+'deg');p.textContent=['✦','★','♥','✧'][i%4];remove(p,1500);
   }
+ }
+ async function correctCelebration(pos,button){
+  const modal=$('modal'),panel=modal.querySelector('.panel');modal.classList.add('correctParty');
+  const fx=add('div','correctPartyFx',null,null,modal);fx.setAttribute('aria-hidden','true');
+  const title=add('div','correctPartyTitle',null,null,fx);title.textContent='★ FANTASTISK! ★';
+  const colors=['#ffd45c','#ff8fc9','#a5edc9','#bca5ff','#8adfff'];
+  for(let i=0;i<(reduced?8:100);i++){const p=add('i','correctPartyConfetti',null,null,fx);p.style.left=(Math.random()*100)+'%';p.style.setProperty('--c',colors[i%5]);p.style.setProperty('--drift',(Math.random()*180-90)+'px');p.style.animationDelay=(Math.random()*.8)+'s';p.style.animationDuration=(2+Math.random()*1.1)+'s';p.textContent=i%9===0?'★':i%7===0?'♥':'';}
+  const [x,y]=xy[pos];
+  try{GameAudio.fanfare();modalBurst('victory',button);confetti();await wait(650);modalBurst('victory',panel);burst(x,y,['★','♥','✨'],30);await wait(850);modalBurst('victory',panel);await wait(1700)}finally{fx.remove();modal.classList.remove('correctParty')}
  }
  function banner(text){const b=add('div','eventBanner');b.textContent=text;remove(b,1550)}
  function bubble(pos,text){const [x,y]=xy[pos];const b=add('span','idle-bubble',Math.min(725,Math.max(125,x+(x<425?100:-100))),Math.max(65,y-130));b.textContent=text;remove(b,1850)}
@@ -135,7 +145,7 @@ const GameEffects=(()=>{
   pawn.classList.remove('hop','settle17','walkBrake18');pawn.style.setProperty('--walk-dir',String(direction));
   fresh(pawn,'walkReady18');await wait(180);pawn.classList.remove('walkReady18');
   fresh(pawn,'walking18');if(shadow)fresh(shadow,'walking18');startWalkArt(direction);
-  put(pawn,x,y-23);if(shadow)put(shadow,x,y);$('glow').classList.remove('on');
+  put(pawn,x,pawnY(y));if(shadow)put(shadow,x,pawnY(y)+23);$('glow').classList.remove('on');
   const steps=[200,600,1000],timers=reduced?[]:steps.map((t,k)=>setTimeout(()=>{
    GameAudio.footstep(j*3+k);
    if(k===1&&j%2===0)blinkOnce(Math.random()<.18);
@@ -162,5 +172,5 @@ const GameEffects=(()=>{
  }
  function confetti(){for(let i=0;i<(reduced?10:65);i++){const e=add('i','confetti15');e.style.left=Math.random()*100+'%';e.style.setProperty('--c',['#ff79ac','#ffd252','#a9e8bd','#b9a0ff','#7acdec'][i%5]);e.style.setProperty('--drift',(Math.random()*160-80)+'px');e.style.animationDelay=Math.random()*.8+'s';e.style.animationDuration=(2.4+Math.random()*1.4)+'s';remove(e,4900)}}
  async function victory(pos){const [x,y]=xy[pos];board.style.setProperty('--camera-x',x/8.5+'%');board.style.setProperty('--camera-y',y/8.5+'%');board.classList.add('camera16');$('glow').classList.add('on','landing');banner('HURRA!');confetti();fresh(pawn,'victory16');GameAudio.fanfare();GameAudio.voice('laughter');for(let i=0;i<5;i++){burst(i%2?x:130+Math.random()*590,i%2?y:140+Math.random()*480,['★','💗','✦','🎉'],27);await wait(440)}pawn.classList.remove('victory16');gesture(true);await wait(1650);stopGesture();board.classList.remove('camera16');await wait(350);confetti()}
- return {init,reset,position,roll,hop,landing,burst,cheer,uncheer,gesture,stopGesture,bubble,confetti,victory,wait,finalTransform,modalBurst,clearModalFx};
+ return {init,reset,position,roll,hop,landing,burst,cheer,uncheer,gesture,stopGesture,bubble,confetti,victory,wait,finalTransform,modalBurst,clearModalFx,correctCelebration};
 })();
