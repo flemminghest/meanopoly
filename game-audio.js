@@ -9,14 +9,14 @@ function setupMusic(){
  musicSelect=document.createElement('select');musicSelect.id='musicTrack18';musicSelect.setAttribute('aria-label','Vælg baggrundsmusik');
  for(const [value,label] of [['steelpan','Steelpan Island'],['classic','Original musik']]){const option=document.createElement('option');option.value=value;option.textContent=label;musicSelect.append(option)}
  musicSelect.value='steelpan';musicSelect.onchange=()=>selectMusic(musicSelect.value);wrap.append(musicSelect);tools.insertBefore(wrap,$('load'));
- $('load').textContent='Egen musik…';const version=tools.querySelector('span');if(version)version.textContent='Version 1.8 · Karakterlyde: Cici Fyre · Bright Female';
- music.loop=true;
+ $('load').textContent='Egen musik…';const version=tools.querySelector('span');if(version)version.textContent='Version 1.9 · Karakterlyde: Cici Fyre · Bright Female';
+ music.loop=true;selectMusic('steelpan');
 }
 function selectMusic(track,customUrl=null){
  if(!musicTracks[track]&&!(track==='custom'&&customUrl))return;
  const token=++musicSwitch;music.pause();clearInterval(duckTimer);if(musicError)music.removeEventListener('error',musicError);selectedTrack=track;
  if(musicSelect){musicSelect.value=track}
- musicError=()=>{if(token!==musicSwitch)return;music.removeEventListener('error',musicError);if(track==='steelpan'&&embeddedMusic){music.src=embeddedMusic;music.load();if(gameStarted&&!musicMuted)music.play().catch(()=>{})}else{selectMusic('steelpan')}};
+ musicError=()=>{if(token!==musicSwitch)return;music.removeEventListener('error',musicError);if(track==='steelpan'){if(embeddedMusic){music.src=embeddedMusic;music.load();if(gameStarted&&!musicMuted)music.play().catch(()=>{})}else{console.warn('Steelpan Island kunne ikke indlæses')}}else{selectMusic('steelpan')}};
  music.addEventListener('error',musicError);music.src=track==='custom'?customUrl:musicTracks[track];music.loop=true;music.volume=voiceNow?.12:.34;music.load();
  if(gameStarted&&!musicMuted)music.play().catch(()=>{});
 }
