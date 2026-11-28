@@ -45,7 +45,7 @@
   const replay=document.createElement('button');replay.type='button';replay.textContent='Spil igen ✨';replay.onclick=restart;answers.append(replay);modal.classList.add('victory');modal.hidden=false;A.voice('thank you');E.modalBurst('victory');phase='finished';setTimeout(()=>{if(phase==='finished')replay.focus({preventScroll:true})},600)
  }
  function restart(){if(phase!=='finished')return;stopIdle();A.stopVoice();A.click();modal.hidden=true;modal.classList.remove('victory','closing');turn=0;pos=0;score=0;started=false;E.reset();E.position(0,false);progress();phase='ready';$('status').textContent='Klar til en ny magisk omgang?';rollButton.textContent='Rul med Tha ternings';rollButton.disabled=false;rollButton.focus({preventScroll:true});scheduleIdle()}
- E.init();E.position(0,false);progress();if(!valid){phase='error';rollButton.disabled=true;$('status').textContent='Konfigurationen skal have fem gyldige spørgsmål og terningkast.'}else scheduleIdle()
+ E.init();E.position(0,false);progress();if(!valid){phase='error';rollButton.disabled=true;$('status').textContent='Konfigurationen skal have fem gyldige spørgsmål og terningkast.'}else {phase='intro';rollButton.disabled=true;window.MeaIntro(()=>{phase='ready';rollButton.disabled=false;A.init();A.voice('hello');started=true;rollButton.focus({preventScroll:true});scheduleIdle()})}
  rollButton.onclick=roll;$('mute').onclick=A.toggleSfx;$('musicMute').onclick=A.toggleMusic;
  $('full').onclick=()=>{A.click();if(document.fullscreenElement)document.exitFullscreen?.();else document.documentElement.requestFullscreen?.().catch(()=>{})};
  $('load').onclick=()=>{A.click();$('file').click()};$('file').onchange=()=>A.replaceMusic($('file').files[0]);

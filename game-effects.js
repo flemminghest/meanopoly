@@ -90,8 +90,7 @@ const GameEffects=(()=>{
  }
  function gesture(wave=true){stopGesture();gestureActive=true;if(wave){$('meaSprite').src=waveArt;fresh(pawn,'wave')}else fresh(pawn,'idleJoy');gestureTimer=setTimeout(stopGesture,1660)}
  function reset(){stopGesture();stopWalkArt();pawn.classList.remove('walking18','walkReady18','walkBrake18');clearModalFx();if(shadow)shadow.classList.remove('jumping');pawn.classList.remove('hop','anticipate','cheer','gentle','victory16','arrival20');$('glow').classList.remove('on','landing');board.classList.remove('camera16');die.classList.remove('landed16','result');cube.classList.remove('landed');cube.style.transform='rotateX(-15deg) rotateY(20deg)';$('dieLabel').hidden=true}
- function pawnY(y){return y<150?y+Math.min(92,Math.max(65,210-y)):y}
- function pawnPlace(x,y){put(pawn,x,pawnY(y));pawn.classList.toggle('upperRow',y<150);if(shadow)put(shadow,x,pawnY(y));}
+ function pawnPlace(x,y){pawn.classList.toggle('upperRow',y<150);put(pawn,x,y);if(shadow)put(shadow,x,y);}
  function position(pos,light=true){const [x,y]=xy[pos];pawnPlace(x,y);put($('glow'),x,y);$('glow').classList.toggle('on',light)}
  function burst(x,y,icons=['✦','★','✨'],count=20){
   count=Math.min(count,reduced?4:35,Math.max(0,170-activeParticles));

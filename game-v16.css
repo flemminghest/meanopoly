@@ -197,3 +197,21 @@
 /* Keep the approved artwork intact; top row uses a smaller pawn so the base remains close to the tile. */
 .pawn.upperRow{width:10%;}
 .pawn.upperRow .pawnArt{transform-origin:50% 96%}
+
+/* Anchor the plinth, rather than the head, on the configured tile center. */
+.board .pawn{transform:translate(-50%,-94%)}
+.board .pawn.upperRow{width:5.5%}
+
+.meaIntro{position:fixed;inset:0;z-index:10000;isolation:isolate;overflow:hidden;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 20%,#fff7da 0%,#ffd5e6 40%,#c5afff 80%,#9adfee 100%);font-family:ui-rounded,'Trebuchet MS',sans-serif;color:#713856}
+.meaIntro [hidden]{display:none!important}.introSky,.introSweets{position:absolute;inset:0;pointer-events:none}.introRainbow{position:absolute;width:min(120vw,1100px);aspect-ratio:2/1;left:50%;top:6%;transform:translateX(-50%);border-radius:1000px 1000px 0 0;background:radial-gradient(ellipse at 50% 100%,transparent 0 37%,#a5e8e0 38% 43%,#bbadfc 44% 49%,#a9d5ff 50% 55%,#c8efb0 56% 61%,#fff2aa 62% 67%,#ffc9ac 68% 73%,#ffa7cc 74% 79%,transparent 80%);animation:introRainbowIn 3s both;opacity:.75}
+.introSweets span{position:absolute;left:var(--x);top:var(--y);font-size:var(--size);filter:drop-shadow(0 5px 3px #a6609850);animation:introSweetIn 2s var(--delay) both,introFloat 3.8s calc(var(--delay) + 2s) ease-in-out infinite alternate}
+.introStage{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%;height:100%;gap:clamp(4px,1.3vh,13px);text-align:center}
+.introStage h1{margin:0;font-size:clamp(42px,9vw,105px);font-weight:1000;letter-spacing:-.045em;color:#fff4c2;-webkit-text-stroke:1px #ae6176;text-shadow:0 4px 0 #cf7299,0 8px 0 #9d527e,0 12px 22px #8f4c9070,0 0 36px white;animation:introLogo 1.5s 2s both}
+.introStage p{margin:0;font-weight:900;font-size:clamp(14px,2.5vw,24px);animation:introLogo 1s 3s both}
+.introBoard{position:relative;width:min(68vw,57vh,620px);aspect-ratio:1;background-position:center;background-size:cover;border-radius:5%;box-shadow:0 12px 0 #a373a5,0 28px 50px #6b477b75,0 0 30px #fff8ba;border:4px solid #fff6ce;animation:introBoardIn 3.2s 4.5s both}
+.introMea{position:absolute;width:20%;left:50%;bottom:8%;transform:translateX(-50%);animation:introLogo 1s 6.5s both}.introMea img{width:100%;display:block;filter:drop-shadow(0 7px 4px #59334c55)}
+.introPlay{cursor:pointer;border:3px solid #fff5b6;border-radius:100px;padding:.22em 1.45em;color:#843954;background:linear-gradient(#fff7b9,#ffcf56 55%,#ffaf5c);font-size:clamp(30px,5vw,55px);font-weight:1000;box-shadow:0 6px 0 #c87954,0 10px 24px #a05b8e70,0 0 30px #fff1a0;animation:introLogo .7s both;transition:transform .2s}.introPlay:hover{transform:scale(1.07)}.introPlay:active{transform:scale(.96)}.introPlay span{color:#fff9cf;text-shadow:0 1px 3px #b57832}
+.introSkip{position:absolute;z-index:3;right:15px;top:15px;border:1px solid #fff;border-radius:25px;padding:10px 15px;background:#fff9;color:#713856;cursor:pointer;font-weight:700}.meaIntro button:focus-visible{outline:3px solid #7549b5;outline-offset:4px}
+.introReady .introStage h1,.introReady .introStage p,.introReady .introBoard,.introReady .introMea,.introReady .introRainbow{animation:none!important;opacity:1;visibility:visible}.introReady .introMea{transform:translateX(-50%)}
+@keyframes introRainbowIn{from{opacity:0;scale:.6}to{opacity:.75;scale:1}}@keyframes introSweetIn{from{opacity:0;transform:translateY(80px) scale(.1) rotate(-60deg)}to{opacity:1;transform:none}}@keyframes introFloat{from{transform:translateY(-10px) rotate(-9deg)}to{transform:translateY(12px) rotate(9deg)}}@keyframes introLogo{0%{opacity:0;scale:.3}65%{opacity:1;scale:1.1}100%{opacity:1;scale:1}}@keyframes introBoardIn{0%{opacity:0;transform:perspective(900px) rotateX(65deg) scale(.18) translateY(130px)}65%{opacity:1;transform:perspective(900px) rotateX(-5deg) scale(1.06)}100%{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.meaIntro *{animation:none!important;transition:none!important}}
