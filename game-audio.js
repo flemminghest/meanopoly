@@ -31,6 +31,13 @@ function hopImpact(j){let f=hopPitch(j);noise(.09,.047,560,0,'lowpass',260);bell
 function nugLand(){let f=120+Math.random()*110;noise(.09,.055,650,0,'lowpass',300);slide(f*1.3,f,.09,.035);noise(.065,.025,2600,.02,'bandpass',1400)}
 function nugPoof(){noise(.32,.035,1600,0,'bandpass',420);slide(310+Math.random()*130,155,.13,.022);bell(700+Math.random()*300,.22,.018,.055)}
 function questionSound(){noise(.24,.06,850,0,'bandpass',4000);[523.25,659.25,783.99,1046.5,1318.5].forEach((f,i)=>bell(f,.55,.055,i*.075));[784,988,1175].forEach((f,i)=>bell(f,.32,.026,.42+i*.12))}
+// Dedicated original candy-quiz motif; separate from nugget and landing sounds.
+function questionTheme(){if(muted||!ctx)return;
+ const melody=[[76,0,.19],[79,.13,.2],[81,.26,.2],[84,.40,.28],[79,.60,.19],[84,.74,.42]];
+ melody.forEach(([n,t,d])=>{const f=440*2**((n-69)/12);tone(f,d,.037,t);tone(f*2.01,d*.62,.014,t);tone(f*3.02,d*.4,.005,t)});
+ [[60,.0],[65,.26],[67,.48],[60,.74]].forEach(([n,t])=>bell(440*2**((n-69)/12),.36,.019,t));
+ bell(1318.51,.47,.022,.78);bell(1567.98,.35,.012,.87);
+}
 function diceRattle(){noise(.065,.05,850,0,'bandpass',400);tone(190+Math.random()*210,.065,.025)}
 function chime(){[72,76,79,84].forEach((n,i)=>tone(440*2**((n-69)/12),.38,.07,i*.09))}
 function rampMusic(value,ms=240){
@@ -70,5 +77,5 @@ function answer(ok){if(ok){chime();bell(1319,.45,.035,.3)}else{bell(587,.28,.035
 function close(){bell(784,.24,.025);bell(523,.27,.018,.08)}
 function fanfare(){[523,659,784,1047,988,1047,1319].forEach((f,i)=>bell(f,.65,.046,i*.15));[262,330,392,523].forEach((f,i)=>bell(f,.7,.028,.25+i*.3))}
 setupMusic();
-return {init,voice,stopVoice,toggleMusic,toggleSfx,replaceMusic,click,pass,diceRattle,diceResult,hopSound,hopImpact,footstep,land,nugFall,nugLand,nugPoof,questionSound,answer,close,fanfare,bell};
+return {init,voice,stopVoice,toggleMusic,toggleSfx,replaceMusic,click,pass,diceRattle,diceResult,hopSound,hopImpact,footstep,land,nugFall,nugLand,nugPoof,questionSound,questionTheme,answer,close,fanfare,bell};
 })();

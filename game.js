@@ -27,7 +27,7 @@
  function openQuestion(stop){
   phase='question';modal.classList.remove('closing','victory');$('counter').textContent='Spørgsmål '+(turn+1)+' af '+route.length;$('heading').textContent='Spørg Mea';$('theme').textContent=(stop.icon||'✦')+' '+stop.name;$('question').textContent=stop.q;$('feedback').textContent='';answers.replaceChildren();
   stop.a.forEach((answer,i)=>{const b=document.createElement('button');b.type='button';b.textContent='ABC'[i]+'. '+answer;b.onclick=()=>choose(stop,i,b);answers.append(b)});
-  E.clearModalFx();modal.hidden=false;A.questionSound();A.voice('hey');E.modalBurst('open');
+  E.clearModalFx();modal.hidden=false;A.questionTheme();E.modalBurst('open');setTimeout(()=>{if(phase==='question')A.voice('hey')},900);
   setTimeout(()=>{if(phase==='question')answers.firstElementChild?.focus({preventScroll:true})},650);scheduleIdle()
  }
  async function choose(stop,index,button){

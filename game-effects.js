@@ -25,6 +25,9 @@ const GameEffects=(()=>{
  function decorateQuestionFrame(){
   const panel=$('modal').querySelector('.panel');if(!panel)return;
   const frame=add('div','questionFrame20',null,null,panel);frame.setAttribute('aria-hidden','true');
+  const candy=add('div','candySkin22',null,null,frame);
+  ['cane left','cane right','icing top','icing bottom','cluster tl','cluster tr','cluster bl','cluster br','crest','ribbon'].forEach(cls=>add('i',cls,null,null,candy));
+  [[12,12],[88,12],[8,39],[92,39],[8,65],[92,65],[18,88],[82,88]].forEach(([x,y],i)=>{const s=add('i','sparkle',null,null,candy);s.textContent=i%2?'✦':'✧';s.style.left=x+'%';s.style.top=y+'%';s.style.animationDelay=-(i%4)*.6+'s'});
   const colors=['#ffe788','#ff8dbb','#a8f5e6','#d7b9ff'];
   const bulb=(x,y,i)=>{const b=add('i','frameBulb20',null,null,frame);b.style.left=x+'%';b.style.top=y+'%';b.style.setProperty('--bulb',colors[i%4]);b.style.animationDelay=-(i%5)*.24+'s'};
   for(let i=0;i<9;i++){bulb(5+i*11.25,0,i);bulb(5+i*11.25,100,i+2)}
@@ -121,6 +124,7 @@ const GameEffects=(()=>{
   const rattles=[0,105,225,355,490,650,820,990,1180,1370,1560,1750,1960,2180,2430,2680,2860];const timers=reduced?[]:rattles.map(t=>setTimeout(GameAudio.diceRattle,t));
   if(!a&&!reduced)cube.classList.add('rolling');
   try{await wait(3000)}finally{timers.forEach(clearTimeout);a?.cancel();b?.cancel();cube.classList.remove('rolling');die.classList.remove('tumbling17')}
+  [...cube.children].forEach(f=>f.classList.toggle('resultFace22',Number(f.dataset.n)===n));
   cube.style.transform=finalTransform(n);cube.classList.add('landed');die.classList.add('landed16');fresh(die,'result');$('dieLabel').textContent=n+' øjne';$('dieLabel').hidden=false;
   for(let i=0;i<(reduced?3:12);i++){const e=add('span','die-star',null,null,die);e.textContent=i%2?'✦':'★';let ang=i*Math.PI*2/12,r=43+Math.random()*35;e.style.setProperty('--dx',Math.cos(ang)*r+'px');e.style.setProperty('--dy',Math.sin(ang)*r+'px');e.style.animationDelay=(i%4)*55+'ms';remove(e,1800)}
   GameAudio.diceResult();
