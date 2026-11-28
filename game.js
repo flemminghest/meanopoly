@@ -1,0 +1,53 @@
+"use strict";
+// Single-player state machine. Config controls exactly five question stops.
+(()=>{
+ const E=GameEffects,A=GameAudio,rollButton=$('roll'),modal=$('modal'),answers=$('answers');
+ const route=stops.filter(s=>typeof s.q==='string');
+ let turn=0,pos=0,score=0,phase='ready',idleTimer=null,idleFirst=true,started=false,idleSpeaking=false;
+ const valid=route.length===5&&xy.length>0&&route.every(s=>Number.isInteger(s.roll)&&s.roll>=1&&s.roll<=6&&Array.isArray(s.a)&&s.a.length===3&&Number.isInteger(s.correct)&&s.correct>=0&&s.correct<3)&&xy.every(p=>Array.isArray(p)&&p.length===2&&p.every(Number.isFinite));
+ const waiting=()=>phase==='ready'||phase==='question';
+ function progress(){ $('progress').innerHTML=Array.from({length:route.length},(_,i)=>'<span class="'+(i<turn?'done':'')+'"></span>').join('');$('progress').setAttribute('aria-label',turn+' af '+route.length+' besvarede spørgsmål')}
+ function stopIdle(){clearTimeout(idleTimer);E.stopGesture();if(idleSpeaking){A.stopVoice();idleSpeaking=false}}
+ function scheduleIdle(delay=10000,first=true){clearTimeout(idleTimer);if(!started||!waiting()||document.hidden)return;idleFirst=first;idleTimer=setTimeout(()=>{if(!waiting()||document.hidden)return;const wave=idleFirst||Math.random()<.55;E.gesture(wave);E.bubble(pos,wave?'Hej! ✨':'Hehe! ♥');idleSpeaking=true;A.voice(wave?'hey':'laughter');scheduleIdle(19000+Math.random()*8000,false)},delay)}
+ function activity(){if(waiting()&&started){stopIdle();scheduleIdle()}}
+ document.addEventListener('visibilitychange',()=>{if(document.hidden){stopIdle()}else if(waiting())scheduleIdle()});
+ document.addEventListener('pointerdown',activity,{passive:true});document.addEventListener('keydown',activity);
+ function fail(error){console.error('MeaNopoli:',error);stopIdle();E.uncheer();phase='error';rollButton.disabled=true;$('status').textContent='Der opstod en fejl. Genindlæs spillet for at prøve igen.'}
+ async function roll(){
+  if(phase!=='ready'||!valid||turn>=route.length)return;
+  phase='rolling';stopIdle();rollButton.disabled=true;rollButton.textContent='Terningen ruller…';$('status').textContent='Held og lykke!';
+  A.init();A.click();if(!started){started=true;A.voice('hello')}
+  try{
+   const stop=route[turn];await E.roll(stop.roll);$('status').textContent=stop.roll+' øjne!';E.cheer();A.voice('anime gasp');await E.wait(1750);E.uncheer();
+   phase='moving';$('status').textContent='Så hopper Mea afsted!';A.voice('okay');$('glow').classList.remove('landing');
+   for(let j=0;j<stop.roll;j++){const next=(pos+1)%xy.length;await E.hop(pos,next,j);pos=next}
+   phase='landing';$('status').textContent='Mea landede på '+stop.name+'!';await E.landing(pos,stop);openQuestion(stop);
+  }catch(e){fail(e)}
+ }
+ function openQuestion(stop){
+  phase='question';modal.classList.remove('closing','victory');$('counter').textContent='Spørgsmål '+(turn+1)+' af '+route.length;$('heading').textContent='Spørg Mea';$('theme').textContent=(stop.icon||'✦')+' '+stop.name;$('question').textContent=stop.q;$('feedback').textContent='';answers.replaceChildren();
+  stop.a.forEach((answer,i)=>{const b=document.createElement('button');b.type='button';b.textContent='ABC'[i]+'. '+answer;b.onclick=()=>choose(stop,i,b);answers.append(b)});
+  modal.hidden=false;A.questionSound();A.voice('hey');E.burst(425,170,['★','✦','✨','💗'],20);E.burst(125,440,['★','✦','✨'],10);E.burst(725,440,['★','✦','✨'],10);
+  setTimeout(()=>{if(phase==='question')answers.firstElementChild?.focus({preventScroll:true})},650);scheduleIdle()
+ }
+ async function choose(stop,index,button){
+  if(phase!=='question')return;phase='answering';stopIdle();
+  try{
+   const correct=index===stop.correct;if(correct)score++;[...answers.children].forEach(b=>b.disabled=true);button.classList.add('chosen',correct?'correct':'incorrect');A.click();A.answer(correct);A.voice(correct?'laughter':'wrong');E.cheer(correct?'cheer':'gentle');$('feedback').textContent=correct?'★ Rigtigt! ★':'Aksi Baksi! Godt gået alligevel ♥';E.burst(425,455,correct?['★','✦','✨','💗']:['✦','💗','✨'],correct?30:18);
+   await E.wait(1800);E.uncheer();modal.classList.add('closing');A.close();await E.wait(350);modal.hidden=true;modal.classList.remove('closing');turn++;progress();$('glow').classList.remove('on','landing');
+   if(turn===route.length){await finale();return}
+   phase='ready';$('status').textContent='Klar til næste stop?';rollButton.textContent='Kast terningen 🎲';rollButton.disabled=false;rollButton.focus({preventScroll:true});scheduleIdle();
+  }catch(e){fail(e)}
+ }
+ async function finale(){
+  phase='victory';stopIdle();$('status').textContent='Alle fem spørgsmål er besvaret!';rollButton.disabled=true;rollButton.textContent='Gennemført!';await E.victory(pos);
+  $('counter').textContent=route.length+' af '+route.length+' spørgsmål';$('heading').textContent='MeaNopoli';$('theme').textContent='🏆';$('question').textContent='Hurra! Du og Mea klarede alle fem spørgsmål!';$('feedback').textContent='Tak for spillet! ♥';answers.replaceChildren();
+  const replay=document.createElement('button');replay.type='button';replay.textContent='Spil igen ✨';replay.onclick=restart;answers.append(replay);modal.classList.add('victory');modal.hidden=false;A.voice('thank you');E.burst(425,170,['★','✦','✨','💗'],30);phase='finished';setTimeout(()=>{if(phase==='finished')replay.focus({preventScroll:true})},600)
+ }
+ function restart(){if(phase!=='finished')return;stopIdle();A.stopVoice();A.click();modal.hidden=true;modal.classList.remove('victory','closing');turn=0;pos=0;score=0;started=false;E.reset();E.position(0,false);progress();phase='ready';$('status').textContent='Klar til en ny magisk omgang?';rollButton.textContent='Start spillet ✨';rollButton.disabled=false;rollButton.focus({preventScroll:true})}
+ E.init();E.position(0,false);progress();if(!valid){phase='error';rollButton.disabled=true;$('status').textContent='Konfigurationen skal have fem gyldige spørgsmål og terningkast.'}
+ rollButton.onclick=roll;$('mute').onclick=A.toggleSfx;$('musicMute').onclick=A.toggleMusic;
+ $('full').onclick=()=>{A.click();if(document.fullscreenElement)document.exitFullscreen?.();else document.documentElement.requestFullscreen?.().catch(()=>{})};
+ $('load').onclick=()=>{A.click();$('file').click()};$('file').onchange=()=>A.replaceMusic($('file').files[0]);
+ modal.addEventListener('keydown',e=>{if(e.key!=='Tab'||modal.hidden)return;const buttons=[...answers.children].filter(b=>!b.disabled);if(!buttons.length){e.preventDefault();return}const first=buttons[0],last=buttons[buttons.length-1];if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus()}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}});
+})();
