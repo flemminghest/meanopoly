@@ -19,7 +19,7 @@ const GameEffects=(()=>{
   const ambient=add('div','ambient16');ambient.setAttribute('aria-hidden','true');
   [[29,24],[72,26],[31,69],[71,65],[45,23],[57,70]].forEach(([x,y],i)=>{const p=add('i','',x*8.5,y*8.5,ambient);p.textContent=i%2?'·':'✧';p.style.animationDelay=(i*.91)+'s'});
   prepareWalkArt();scheduleBlink(650);decorateQuestionFrame();
-  import('./mea-3d.js').then(m=>m.mountMea(pawn,$('pawnArt'))).catch(error=>console.warn('Mea 3D unavailable; original artwork retained',error));
+  // Preserve approved original sprite; do not substitute a procedural character.
  }
  function decorateQuestionFrame(){
   const panel=$('modal').querySelector('.panel');if(!panel)return;
@@ -90,8 +90,9 @@ const GameEffects=(()=>{
  }
  function gesture(wave=true){stopGesture();gestureActive=true;if(wave){$('meaSprite').src=waveArt;fresh(pawn,'wave')}else fresh(pawn,'idleJoy');gestureTimer=setTimeout(stopGesture,1660)}
  function reset(){stopGesture();stopWalkArt();pawn.classList.remove('walking18','walkReady18','walkBrake18');clearModalFx();if(shadow)shadow.classList.remove('jumping');pawn.classList.remove('hop','anticipate','cheer','gentle','victory16','arrival20');$('glow').classList.remove('on','landing');board.classList.remove('camera16');die.classList.remove('landed16','result');cube.classList.remove('landed');cube.style.transform='rotateX(-15deg) rotateY(20deg)';$('dieLabel').hidden=true}
- function pawnY(y){const height=pawn.offsetHeight/Math.max(1,board.clientHeight)*850;return Math.max(y-23,height+24, y<150?285:0)}
- function position(pos,light=true){const [x,y]=xy[pos];put(pawn,x,pawnY(y));if(shadow)put(shadow,x,pawnY(y)+23);put($('glow'),x,y);$('glow').classList.toggle('on',light)}
+ function pawnY(y){return y<150?y+Math.min(92,Math.max(65,210-y)):y}
+ function pawnPlace(x,y){put(pawn,x,pawnY(y));pawn.classList.toggle('upperRow',y<150);if(shadow)put(shadow,x,pawnY(y));}
+ function position(pos,light=true){const [x,y]=xy[pos];pawnPlace(x,y);put($('glow'),x,y);$('glow').classList.toggle('on',light)}
  function burst(x,y,icons=['✦','★','✨'],count=20){
   count=Math.min(count,reduced?4:35,Math.max(0,170-activeParticles));
   for(let i=0;i<count;i++){const e=add('span','spark',x,y);e.setAttribute('aria-hidden','true');e.textContent=icons[i%icons.length];const a=Math.random()*Math.PI*2,r=28+Math.random()*Math.min(135,board.clientWidth*.18);e.style.setProperty('--dx',Math.cos(a)*r+'px');e.style.setProperty('--dy',Math.sin(a)*r+'px');activeParticles++;setTimeout(()=>{e.remove();activeParticles--},reduced?400:1420)}
@@ -145,7 +146,7 @@ const GameEffects=(()=>{
   pawn.classList.remove('hop','settle17','walkBrake18');pawn.style.setProperty('--walk-dir',String(direction));
   fresh(pawn,'walkReady18');await wait(180);pawn.classList.remove('walkReady18');
   fresh(pawn,'walking18');if(shadow)fresh(shadow,'walking18');startWalkArt(direction);
-  put(pawn,x,pawnY(y));if(shadow)put(shadow,x,pawnY(y)+23);$('glow').classList.remove('on');
+  pawnPlace(x,y);$('glow').classList.remove('on');
   const steps=[200,600,1000],timers=reduced?[]:steps.map((t,k)=>setTimeout(()=>{
    GameAudio.footstep(j*3+k);
    if(k===1&&j%2===0)blinkOnce(Math.random()<.18);

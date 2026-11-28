@@ -193,3 +193,7 @@
 @keyframes correctPartyPanel{from{filter:drop-shadow(0 0 4px #ffd45c)}to{filter:drop-shadow(0 0 20px #ffd45c)}}
 @keyframes correctPartyButton{from{transform:scale(1)}to{transform:scale(1.045)}}
 @media(prefers-reduced-motion:reduce){.correctPartyTitle,.correctPartyConfetti,.modal.correctParty .panel,.modal.correctParty .answers button.chosen.correct{animation-duration:.15s!important;animation-iteration-count:1!important}}
+
+/* Keep the approved artwork intact; top row uses a smaller pawn so the base remains close to the tile. */
+.pawn.upperRow{width:10%;}
+.pawn.upperRow .pawnArt{transform-origin:50% 96%}
