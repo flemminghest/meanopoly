@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 147" role="img" aria-labelledby="title">
+<title id="title">Faren – en smilende far med brunt hår</title>
+<defs>
+ <linearGradient id="tile" x1="0" x2=".3" y1="0" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#fff4df"/><stop offset="1" stop-color="#f5d8b5"/></linearGradient>
+ <radialGradient id="skin" cx=".35" cy=".22" r=".85"><stop stop-color="#ffdfb7"/><stop offset=".65" stop-color="#f8bd8c"/><stop offset="1" stop-color="#d98c63"/></radialGradient>
+ <linearGradient id="hair" x2=".7" y2="1"><stop stop-color="#ab7146"/><stop offset=".55" stop-color="#754329"/><stop offset="1" stop-color="#502a1e"/></linearGradient>
+ <linearGradient id="shirt" x2=".4" y2="1"><stop stop-color="#a9d9eb"/><stop offset=".55" stop-color="#62a0c0"/><stop offset="1" stop-color="#397693"/></linearGradient>
+ <linearGradient id="heart" x2=".6" y2="1"><stop stop-color="#ffb2b8"/><stop offset="1" stop-color="#e65d76"/></linearGradient>
+ <filter id="shadow" x="-.3" y="-.3" width="1.6" height="1.7"><feDropShadow dx="1" dy="3" stdDeviation="2" flood-color="#704020" flood-opacity=".43"/></filter>
+</defs>
+<path d="M6 1H158Q169 1 171 15L179 132Q180 145 166 145H15Q4 145 4 132L0 15Q0 3 6 1Z" fill="url(#tile)"/>
+<g filter="url(#shadow)" transform="translate(3 0)">
+ <path d="M49 92Q48 81 66 77L81 73H100L115 77Q132 82 134 96Q135 102 126 103H56Q47 103 49 92" fill="url(#shirt)" stroke="#4b86a1" stroke-width="1.5"/>
+ <path d="M78 73V83Q90 95 102 83V73" fill="url(#skin)"/>
+ <path d="M71 79L83 92L90 85L98 92L110 79" fill="#e5f4f8" stroke="#4b86a1" stroke-width="1.5" stroke-linejoin="round"/>
+ <ellipse cx="56" cy="53" rx="10" ry="13" fill="url(#skin)"/><ellipse cx="124" cy="53" rx="10" ry="13" fill="url(#skin)"/>
+ <path d="M57 37Q57 11 88 11Q120 11 124 36L121 57Q117 81 90 83Q63 81 59 60Z" fill="url(#skin)" stroke="#ca8963" stroke-width="1.1"/>
+ <path d="M57 45Q45 15 67 12Q78 0 102 8Q129 11 130 29L124 49L119 34Q104 36 91 22Q78 33 61 34Z" fill="url(#hair)" stroke="#643a26" stroke-width="1.5" stroke-linejoin="round"/>
+ <path d="M63 22Q75 10 95 13Q109 15 119 24M68 28Q84 24 90 18" fill="none" stroke="#c98b58" stroke-opacity=".75" stroke-width="3.5" stroke-linecap="round"/>
+ <path d="M69 42Q77 37 83 42M98 42Q105 37 112 42" fill="none" stroke="#71432a" stroke-width="2.8" stroke-linecap="round"/>
+ <path d="M70 50Q77 42 83 50M98 50Q105 42 111 50" fill="none" stroke="#43261d" stroke-width="3.1" stroke-linecap="round"/>
+ <ellipse cx="69" cy="60" rx="8" ry="4" fill="#e98979" opacity=".65"/><ellipse cx="112" cy="60" rx="8" ry="4" fill="#e98979" opacity=".65"/>
+ <ellipse cx="91" cy="56" rx="5" ry="6" fill="#eaa374"/>
+ <path d="M80 64Q90 73 101 64" fill="#7c3d32" stroke="#7c3d32" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+ <path d="M84 65Q90 68 97 65" fill="none" stroke="#fff3e1" stroke-width="2.3" stroke-linecap="round"/>
+</g>
+<path d="M149 17C142 8 132 15 134 23Q135 30 149 39Q163 29 165 23C167 13 156 8 149 17Z" fill="url(#heart)" stroke="#ca5366" stroke-width="1" filter="url(#shadow)"/>
+<text x="92" y="128" text-anchor="middle" font-family="Trebuchet MS,Arial,sans-serif" font-weight="900" font-size="29" letter-spacing="-.7" fill="#4b251b">Faren</text>
+</svg>

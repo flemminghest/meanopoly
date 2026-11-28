@@ -18,6 +18,7 @@ const GameEffects=(()=>{
   resize();window.addEventListener('resize',resize);shadow=add('div','pawnShadow17');shadow.setAttribute('aria-hidden','true');modalFx=add('div','modalFx17',null,null,$('modal'));modalFx.setAttribute('aria-hidden','true');[blinkArt,waveArt].forEach(src=>{const p=new Image();p.src=src});
   const ambient=add('div','ambient16');ambient.setAttribute('aria-hidden','true');
   [[29,24],[72,26],[31,69],[71,65],[45,23],[57,70]].forEach(([x,y],i)=>{const p=add('i','',x*8.5,y*8.5,ambient);p.textContent=i%2?'·':'✧';p.style.animationDelay=(i*.91)+'s'});
+  const father=add('img','fatherTile21');father.src='./father-tile.svg';father.alt='Faren';
   prepareWalkArt();scheduleBlink(650);decorateQuestionFrame();
   import('./mea-3d.js').then(m=>m.mountMea(pawn,$('pawnArt'))).catch(error=>console.warn('Mea 3D unavailable; original artwork retained',error));
  }

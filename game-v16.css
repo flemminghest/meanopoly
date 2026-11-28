@@ -136,3 +136,6 @@
 .frameCandy20{position:absolute;font-size:clamp(15px,3vw,31px);line-height:1;transform:translate(-50%,-50%) rotate(var(--angle));filter:drop-shadow(0 3px 2px #9e5b6855);animation:candyTwinkle20 2.5s ease-in-out infinite}
 @keyframes candyTwinkle20{0%,100%{transform:translate(-50%,-50%) rotate(var(--angle)) scale(1)}50%{transform:translate(-50%,-50%) rotate(calc(var(--angle) + 8deg)) scale(1.12);filter:drop-shadow(0 0 5px #fff5b3)}}
 @media(prefers-reduced-motion:reduce){.frameBulb20,.frameCandy20,.pawn.arrival20 .pawnArt{animation:none!important}}
+
+/* Faren replaces only the Babyer tile in the approved board render. */
+.fatherTile21{position:absolute;left:81.55%;top:45.47%;width:13.93%;height:11.31%;z-index:1;pointer-events:none;display:block;object-fit:fill;clip-path:polygon(0 1%,94% 0,100% 98%,4% 100%);}
