@@ -19,7 +19,7 @@
   A.init();A.click();if(!started){started=true;A.voice('hello')}
   try{
    const stop=route[turn];await E.roll(stop.roll);$('status').textContent=stop.roll+' øjne!';E.cheer();A.voice('anime gasp');await E.wait(1750);E.uncheer();
-   phase='moving';$('status').textContent='Så hopper Mea afsted!';A.voice('okay');$('glow').classList.remove('landing');
+   phase='moving';$('status').textContent='Så går Mea afsted!';A.voice('okay');$('glow').classList.remove('landing');
    for(let j=0;j<stop.roll;j++){const next=(pos+1)%xy.length;await E.hop(pos,next,j);pos=next}
    phase='landing';$('status').textContent='Mea landede på '+stop.name+'!';await E.landing(pos,stop);openQuestion(stop);
   }catch(e){fail(e)}

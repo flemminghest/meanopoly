@@ -2,13 +2,31 @@
 // Audio engine: original organic synthesis and original recordings, separate buses.
 const GameAudio=(()=>{
 let muted=false,musicMuted=false,gameStarted=false,ctx=null,sfxBus=null,voiceNow=null,voiceToken=0,duckTimer=null,voiceTimer=null,lastEnd=-Infinity,pending=null,localMusicUrl=null;
-const music=$('custom'),lastVoice={},pool={};
+const music=$('custom'),lastVoice={},pool={},musicTracks={steelpan:'./music/steelpan-island.mp3',classic:'./music/original.mp3'},embeddedMusic=music.getAttribute('src');
+let selectedTrack='steelpan',musicSelect=null,musicSwitch=0,musicError=null;
+function setupMusic(){
+ const tools=$('load').parentElement,wrap=document.createElement('label');wrap.className='musicChoice18';wrap.textContent='Baggrundsmusik';
+ musicSelect=document.createElement('select');musicSelect.id='musicTrack18';musicSelect.setAttribute('aria-label','Vælg baggrundsmusik');
+ for(const [value,label] of [['steelpan','Steelpan Island'],['classic','Original musik']]){const option=document.createElement('option');option.value=value;option.textContent=label;musicSelect.append(option)}
+ musicSelect.value='steelpan';musicSelect.onchange=()=>selectMusic(musicSelect.value);wrap.append(musicSelect);tools.insertBefore(wrap,$('load'));
+ $('load').textContent='Egen musik…';const version=tools.querySelector('span');if(version)version.textContent='Version 1.8 · Karakterlyde: Cici Fyre · Bright Female';
+ music.loop=true;
+}
+function selectMusic(track,customUrl=null){
+ if(!musicTracks[track]&&!(track==='custom'&&customUrl))return;
+ const token=++musicSwitch;music.pause();clearInterval(duckTimer);if(musicError)music.removeEventListener('error',musicError);selectedTrack=track;
+ if(musicSelect){musicSelect.value=track}
+ musicError=()=>{if(token!==musicSwitch)return;music.removeEventListener('error',musicError);if(track==='steelpan'&&embeddedMusic){music.src=embeddedMusic;music.load();if(gameStarted&&!musicMuted)music.play().catch(()=>{})}else{selectMusic('steelpan')}};
+ music.addEventListener('error',musicError);music.src=track==='custom'?customUrl:musicTracks[track];music.loop=true;music.volume=voiceNow?.12:.34;music.load();
+ if(gameStarted&&!musicMuted)music.play().catch(()=>{});
+}
 for(const [group,urls] of Object.entries(voiceBank))pool[group]=urls.map(url=>{const a=new Audio(url);a.preload='auto';return a});
 function tone(f,d=.15,v=.09,when=0,kind='sine'){if(muted||!ctx||!sfxBus)return;let t=ctx.currentTime+when,o=ctx.createOscillator(),g=ctx.createGain();o.type=kind;o.frequency.value=f;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+.012);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(sfxBus);o.start(t);o.stop(t+d+.03)}function pan(n,d=.48,v=.035){let f=440*2**((n-69)/12);[1,2.01,3.02,4.18].forEach((h,i)=>tone(f*h,d/(1+i*.65),v/(1+i*2)))}let noiseBuffer;function noise(d=.12,v=.04,f=1000,when=0,type='bandpass',endF=f){if(muted||!ctx)return;if(!noiseBuffer){noiseBuffer=ctx.createBuffer(1,ctx.sampleRate*2,ctx.sampleRate);let a=noiseBuffer.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=Math.random()*2-1}let t=ctx.currentTime+when,b=ctx.createBufferSource(),g=ctx.createGain(),filter=ctx.createBiquadFilter();b.buffer=noiseBuffer;filter.type=type;filter.Q.value=.8;filter.frequency.setValueAtTime(f,t);filter.frequency.exponentialRampToValueAtTime(Math.max(40,endF),t+d);g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(v,t+.009);g.gain.exponentialRampToValueAtTime(.0001,t+d);b.connect(filter).connect(g).connect(sfxBus);b.start(t,Math.random()*.5);b.stop(t+d+.015)}
 function slide(from,to,d=.17,v=.05,when=0){if(muted||!ctx)return;let t=ctx.currentTime+when,o=ctx.createOscillator(),g=ctx.createGain();o.frequency.setValueAtTime(from,t);o.frequency.exponentialRampToValueAtTime(to,t+d);g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(v,t+.012);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(sfxBus);o.start(t);o.stop(t+d+.02)}
 function bell(f,d=.45,v=.055,when=0){[1,2.01,3.98].forEach((h,i)=>tone(f*h,d/(1+i*.7),v/(1+i*3),when))}
 function hopPitch(j){return [360,405,455,405,510,455][j%6]}
 function hopSound(j){let f=hopPitch(j);noise(.15,.032,1200,0,'bandpass',2700);slide(f*.77,f*1.35,.19,.068)}
+function footstep(j){const f=[192,215,204,228,200,219][j%6];noise(.065,.025,660+(j%3)*160,0,'lowpass',230);slide(f*1.2,f,.075,.019);bell(520+(j%4)*40,.12,.012,.012)}
 function hopImpact(j){let f=hopPitch(j);noise(.09,.047,560,0,'lowpass',260);bell(f*.8,.15,.038,.025)}
 function nugLand(){let f=120+Math.random()*110;noise(.09,.055,650,0,'lowpass',300);slide(f*1.3,f,.09,.035);noise(.065,.025,2600,.02,'bandpass',1400)}
 function nugPoof(){noise(.32,.035,1600,0,'bandpass',420);slide(310+Math.random()*130,155,.13,.022);bell(700+Math.random()*300,.22,.018,.055)}
@@ -42,7 +60,7 @@ function voice(group){
 function flush(){const p=pending;pending=null;if(p&&p.expires>=performance.now())voice(p.group)}
 function toggleMusic(){musicMuted=!musicMuted;$('musicMute').textContent=musicMuted?'♫ Musik fra':'♫ Musik til';$('musicMute').setAttribute('aria-pressed',String(musicMuted));if(musicMuted)music.pause();else if(gameStarted)init()}
 function toggleSfx(){muted=!muted;$('mute').textContent=muted?'🔇 Lyde fra':'🔊 Lyde til';$('mute').setAttribute('aria-pressed',String(muted));if(sfxBus&&ctx)sfxBus.gain.setTargetAtTime(muted?0:.72,ctx.currentTime,.025);if(muted)stopVoice();else if(gameStarted&&ctx)ctx.resume().catch(()=>{})}
-function replaceMusic(file){if(!file)return;music.pause();if(localMusicUrl)URL.revokeObjectURL(localMusicUrl);localMusicUrl=URL.createObjectURL(file);music.src=localMusicUrl;if(gameStarted&&!musicMuted)init()}
+function replaceMusic(file){if(!file)return;music.pause();if(localMusicUrl)URL.revokeObjectURL(localMusicUrl);localMusicUrl=URL.createObjectURL(file);if(musicSelect&&!Array.from(musicSelect.options).some(o=>o.value==='custom')){const opt=document.createElement('option');opt.value='custom';opt.textContent='Egen musik';musicSelect.append(opt)}selectMusic('custom',localMusicUrl);if(musicSelect){musicSelect.onchange=()=>{if(musicSelect.value==='custom'&&localMusicUrl)selectMusic('custom',localMusicUrl);else if(musicSelect.value==='custom')$('file').click();else selectMusic(musicSelect.value)}}}
 function click(){bell(640,.16,.025);bell(900,.14,.016,.035)}
 function pass(){bell(880,.2,.018)}
 function diceResult(){[523,659,784,1047,1319].forEach((f,i)=>bell(f,.48,.045,i*.085))}
@@ -51,5 +69,6 @@ function nugFall(){noise(.19,.018,2100,0,'bandpass',550);slide(760,360,.2,.018)}
 function answer(ok){if(ok){chime();bell(1319,.45,.035,.3)}else{bell(587,.28,.035);bell(784,.3,.025,.12)}}
 function close(){bell(784,.24,.025);bell(523,.27,.018,.08)}
 function fanfare(){[523,659,784,1047,988,1047,1319].forEach((f,i)=>bell(f,.65,.046,i*.15));[262,330,392,523].forEach((f,i)=>bell(f,.7,.028,.25+i*.3))}
-return {init,voice,stopVoice,toggleMusic,toggleSfx,replaceMusic,click,pass,diceRattle,diceResult,hopSound,hopImpact,land,nugFall,nugLand,nugPoof,questionSound,answer,close,fanfare,bell};
+setupMusic();
+return {init,voice,stopVoice,toggleMusic,toggleSfx,replaceMusic,click,pass,diceRattle,diceResult,hopSound,hopImpact,footstep,land,nugFall,nugLand,nugPoof,questionSound,answer,close,fanfare,bell};
 })();
