@@ -24,6 +24,9 @@ jobs:
           grep -q 'Aksi baksi' game-config.js
           node --check game.js
           node --check game-effects.js
+          node --check game-intro.js
+          grep -q 'heroThumb' game-intro.js
+          grep -q 'heroWink' game-intro.js
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

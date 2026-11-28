@@ -263,3 +263,11 @@
 @keyframes heroReveal26{0%{visibility:visible;opacity:0;transform:translateY(12vh) scale(.4)}65%{visibility:visible;opacity:1;transform:translateY(-1vh) scale(1.05)}100%{visibility:visible;opacity:1;transform:none}}
 @media(max-width:650px){.heroSign{width:83vw;top:50%}.heroBoard{right:2%;bottom:5%;width:42vw}.heroIntro26.introReady .heroPortrait{left:16%;height:43vh;top:70%}.heroGarden span{font-size:2rem}}
 @media(prefers-reduced-motion:reduce){.heroIntro26 .heroReveal{visibility:visible;opacity:1}.heroIntro26 .heroPortrait{opacity:1}.heroIntro26 .heroGarden span{opacity:1}.heroIntro26 .heroWink,.heroIntro26 .heroThumb{opacity:0}}
+
+/* Hide the original lowered arm during the raised-arm pose, retaining the face and costume. */
+.heroRunning .heroOriginal{animation:heroArmMask26 10s steps(1,end) both}
+@keyframes heroArmMask26{
+ 0%,81%,100%{clip-path:polygon(0 18%,4% 9%,15% 3%,34% 0,66% 0,87% 6%,96% 15%,100% 31%,100% 92%,96% 99%,4% 99%,0 92%)}
+ 57%{clip-path:polygon(0 18%,4% 9%,15% 3%,34% 0,66% 0,87% 6%,96% 15%,100% 31%,100% 92%,96% 99%,4% 99%,0 92%,0 70%,35% 64%,38% 60%,37% 50%,35% 43%,24% 47%,0 48%)}
+}
+.heroIntro26.introReady .heroOriginal{animation:none!important}
