@@ -7,7 +7,7 @@ const GameEffects=(()=>{
  const finalAngles=[[0,0],[0,-90],[0,180],[0,90],[-90,0],[90,0]];
  const finalTransform=n=>{const [x,y]=finalAngles[n-1];return 'rotateX('+x+'deg) rotateY('+y+'deg) rotateZ(0deg)'};
  let blinkTimer,blinkRestore,gestureTimer,gestureActive=false,activeParticles=0,shadow=null,modalFx=null,walkCanvas=null,walkContext=null,walkFrames=null,walkRaf=0,blinkSequence=0;
- const walkMs=900, nugShapes=['ball','bell','boot','bone'];
+ const walkMs=900;
  const wait=ms=>sleep(reduced?Math.min(ms,180):ms);
  const put=(e,x,y)=>{e.style.left=x/8.5+'%';e.style.top=y/8.5+'%'};
  const add=(tag,cls,x,y,parent=board)=>{const e=document.createElement(tag);e.className=cls;if(x!=null)put(e,x,y);parent.append(e);return e};
@@ -24,7 +24,7 @@ const GameEffects=(()=>{
  }
  function questionArt(stop){
   let row=$('nuggetQuestionArt');
-  if(!row){row=document.createElement('div');row.id='nuggetQuestionArt';row.className='nuggetQuestionArt';row.setAttribute('role','img');row.setAttribute('aria-label','Fire gyldne nuggets: en rund, en klokkeformet, en støvleformet og en sløjfeformet.');$('question').after(row);for(const shape of nugShapes){const item=document.createElement('span');item.className='nuggetPreview nugShape-'+shape;row.append(item)}}
+  if(!row){row=document.createElement('div');row.id='nuggetQuestionArt';row.className='nuggetQuestionArt';row.setAttribute('role','img');row.setAttribute('aria-label','Fire enkle gyldne nuggets.');$('question').after(row);for(let i=0;i<4;i++){const item=document.createElement('span');item.className='nuggetPreview';row.append(item)}}
   row.hidden=stop?.illustration!=='nuggets';
  }
  function decorateQuestionFrame(){
@@ -164,7 +164,7 @@ const GameEffects=(()=>{
  }
  async function nuggets(){
   banner('NUGGETREGN!');GameAudio.questionSound();
-  const jobs=Array.from({length:reduced?12:34},(_,i)=>(async()=>{await wait(i*67+Math.random()*35);const x=45+Math.random()*755,y=100+Math.random()*675,fall=660+Math.random()*280,e=add('div','nug nugShape-'+nugShapes[i%nugShapes.length],x,y);e.style.setProperty('--fall',fall+'ms');e.style.setProperty('--rot',(-165+Math.random()*330)+'deg');e.style.setProperty('--size',(4.7+Math.random()*4.1)+'%');GameAudio.nugFall();await wait(fall);e.classList.add('rest');GameAudio.nugLand(i);burst(x,y,['✦','·'],3);await wait(760+Math.random()*720);e.classList.remove('rest');e.classList.add('vanish');GameAudio.nugPoof();burst(x,y,['✦','·','✨'],7);
+  const jobs=Array.from({length:reduced?12:34},(_,i)=>(async()=>{await wait(i*67+Math.random()*35);const x=75+Math.random()*700,y=100+Math.random()*650,fall=660+Math.random()*280,e=add('div','nug',x,y);e.style.setProperty('--fall',fall+'ms');e.style.setProperty('--rot',(-165+Math.random()*330)+'deg');e.style.setProperty('--size',(4.7+Math.random()*4.1)+'%');GameAudio.nugFall();await wait(fall);e.classList.add('rest');GameAudio.nugLand(i);burst(x,y,['✦','·'],3);await wait(760+Math.random()*720);e.classList.remove('rest');e.classList.add('vanish');GameAudio.nugPoof();burst(x,y,['✦','·','✨'],7);
   for(let k=0;k<(reduced?1:3);k++){const p=add('span','steam',x+(Math.random()-.5)*32,y+(Math.random()-.5)*24);p.style.setProperty('--puff',(4+Math.random()*5)+'%');p.style.setProperty('--px',(-38+Math.random()*76)+'px');p.style.animationDelay=k*50+'ms';remove(p,1050)}await wait(760);e.remove()})());await Promise.all(jobs);await wait(350)
  }
  async function landing(pos,stop){
