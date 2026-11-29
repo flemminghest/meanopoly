@@ -121,6 +121,8 @@ function voice(group){
   source.onended=finish;source.start();
  }).catch(fallback);
 }
+// Start a personal reaction immediately for each reveal, without queued voices overlapping it.
+function scoreVoice(ok,index){stopVoice();voice(ok?(index===5?'laughter':index%2===0?'laughter':'anime gasp'):'wrong')}
 function flush(){const p=pending;pending=null;if(p&&p.expires>=performance.now())voice(p.group)}
 function toggleMusic(){musicMuted=!musicMuted;$('musicMute').textContent=musicMuted?'♫ Musik fra':'♫ Musik til';$('musicMute').setAttribute('aria-pressed',String(musicMuted));if(musicMuted)music.pause();else if(gameStarted)init()}
 function toggleSfx(){muted=!muted;$('mute').textContent=muted?'🔇 Lyde fra':'🔊 Lyde til';$('mute').setAttribute('aria-pressed',String(muted));if(sfxBus&&ctx)sfxBus.gain.setTargetAtTime(muted?0:.72,ctx.currentTime,.025);if(muted)stopVoice();else if(gameStarted){init();voice('hello')}}
@@ -139,5 +141,5 @@ function unlockAudio(){if(gameStarted&&ctx&&ctx.state!=='running')ctx.resume().c
 document.addEventListener('pointerdown',unlockAudio,{passive:true});
 document.addEventListener('keydown',unlockAudio);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)unlockAudio()});
-return {init,voice,stopVoice,toggleMusic,toggleSfx,replaceMusic,click,pass,diceRattle,diceResult,hopSound,hopImpact,footstep,land,nugFall,nugLand,nugPoof,questionSound,questionTheme,answer,close,fanfare,bell,scoreBuild,scoreTick,scorePrelude,scoreAnticipation,scoreMiss,scoreLastDrum,finaleMusic,scoreResult,candyFirework};
+return {init,voice,stopVoice,toggleMusic,toggleSfx,replaceMusic,click,pass,diceRattle,diceResult,hopSound,hopImpact,footstep,land,nugFall,nugLand,nugPoof,questionSound,questionTheme,answer,close,fanfare,bell,scoreBuild,scoreTick,scorePrelude,scoreAnticipation,scoreMiss,scoreLastDrum,scoreVoice,finaleMusic,scoreResult,candyFirework};
 })();

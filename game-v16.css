@@ -434,3 +434,20 @@
 .introFinaleGrid42 button:hover{filter:brightness(1.1)}
 .heroIntro26 .introControls{left:min(300px,49vw);z-index:21}
 @media(max-width:540px){.introFinaleTests42{width:46vw;padding:6px}.introFinaleGrid42{gap:3px}.introFinaleGrid42 button{min-height:29px;padding:4px 1px}.heroIntro26 .introControls{right:8px;top:10px;gap:5px}.heroIntro26 .introControls button{font-size:11px;padding:7px 9px}}
+
+/* Expressive finale reactions; original sprite and wave pose remain unchanged. */
+.scoreEmote43{position:absolute;z-index:3;top:20%;right:2%;font-size:clamp(19px,5vmin,44px);pointer-events:none;filter:drop-shadow(0 0 8px #fff6a8);opacity:0}
+.scoreEmote43.emotePop43{animation:emote43 1.8s ease-out both}
+.moodWin41 .scoreEmote43.emotePop43{animation:emote43 1.8s ease-out infinite}
+.moodLoss41 .scoreEmote43.emotePop43{animation:emote43 2.8s ease-out infinite;filter:none}
+.moodWrong41 .scoreEmote43{filter:none}
+@keyframes emote43{0%{opacity:0;transform:translateY(8px) scale(.4)}22%{opacity:1;transform:translateY(-9px) scale(1.15)}65%{opacity:1;transform:translateY(-16px) scale(1)}100%{opacity:0;transform:translateY(-25px) scale(.8)}}
+.moodRight41 .scoreMea41.react41 .scoreSprite41{animation:meaJoy43 .78s cubic-bezier(.2,.7,.3,1) 3}
+.moodWrong41 .scoreMea41.react41 .scoreSprite41{animation:meaSad43 2.2s ease-in-out both}
+.moodWin41 .scoreMea41.react41 .scoreSprite41{animation:meaWin43 1.5s ease-in-out infinite}
+.moodLoss41 .scoreMea41.react41 .scoreSprite41{animation:meaLoss43 2.8s ease-in-out infinite}
+@keyframes meaJoy43{0%,100%{transform:translateY(0) rotate(0)}26%{transform:translateY(-16%) rotate(-9deg)}52%{transform:translateY(0) rotate(3deg)}75%{transform:translateY(-7%) rotate(8deg)}}
+@keyframes meaSad43{0%{transform:none}24%{transform:rotate(-12deg) translateY(5%)}46%{transform:rotate(5deg) translateY(3%)}70%,90%{transform:rotate(-9deg) translateY(6%)}100%{transform:rotate(-5deg) translateY(3%)}}
+@keyframes meaWin43{0%,100%{transform:rotate(-5deg)}24%{transform:translateY(-17%) rotate(9deg)}48%{transform:translateY(0) rotate(-7deg)}73%{transform:translateY(-10%) rotate(7deg)}}
+@keyframes meaLoss43{0%,100%{transform:rotate(-9deg) translateY(5%)}45%{transform:rotate(-4deg) translateY(3%)}60%{transform:rotate(-7deg) translateY(5%)}}
+@media(prefers-reduced-motion:reduce){.scoreEmote43.emotePop43{animation:none!important;opacity:1}.modal.finalStage41 .scoreSprite41{animation:none!important}}
