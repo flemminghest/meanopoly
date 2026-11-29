@@ -12,7 +12,7 @@
  function activity(){if(waiting()){stopIdle();scheduleIdle()}}
  document.addEventListener('visibilitychange',()=>{if(document.hidden){stopIdle()}else if(waiting())scheduleIdle()});
  document.addEventListener('pointerdown',activity,{passive:true});document.addEventListener('keydown',activity);
- function fail(error){console.error('MeaNopoli:',error);stopIdle();E.uncheer();phase='error';rollButton.disabled=true;$('status').textContent='Der opstod en fejl. Genindlæs spillet for at prøve igen.'}
+ function fail(error){console.error('MeaNopoli:',error);stopIdle();E.uncheer();E.endScoreStage();A.finaleMusic(false);phase='error';rollButton.disabled=true;$('status').textContent='Der opstod en fejl. Genindlæs spillet for at prøve igen.'}
  async function roll(){
   if(phase!=='ready'||!valid||turn>=route.length)return;
   phase='rolling';stopIdle();rollButton.disabled=true;rollButton.textContent='Terningen ruller…';$('status').textContent='Held og lykke!';
@@ -49,10 +49,11 @@
    pos=next;
   }
   phase='revealing';
+  const reduced=typeof window.matchMedia==='function'&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   A.stopVoice();A.finaleMusic(true);
   $('status').textContent='Mea er tilbage på START… Hvad mon resultatet bliver?';
   rollButton.textContent='Vent på resultatet…';
-  E.finaleFocus(pos,true);A.scorePrelude();await E.wait(4200);E.finaleFocus(pos,false);
+  E.finaleFocus(pos,true);await E.wait(2350);A.scorePrelude(reduced);await E.wait(4200);E.finaleFocus(pos,false);
   $('counter').textContent='';$('counter').hidden=true;
   $('heading').textContent='MeaNopoli';
   $('theme').textContent='✦';
@@ -63,8 +64,8 @@
   feedback.textContent='';
   answers.replaceChildren();
   modal.classList.add('victory','scoreSuspense36');
-  modal.hidden=false;
-  A.scoreBuild(typeof window.matchMedia==='function'&&window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  E.startScoreStage();modal.hidden=false;
+  A.scoreBuild(reduced);
   await E.wait(3900);
   let revealed=0;
   result.textContent='0 / '+route.length+' point';E.scorePulse(0);
@@ -75,39 +76,41 @@
   for(let i=0;i<answerHistory.length;i++){
    const ok=answerHistory[i],dot=dots[i];
    feedback.textContent='Hvad mon det næste svar giver…';
-   dot.classList.add('anticipating39');A.scoreAnticipation(i);
+   dot.classList.add('anticipating39');E.scoreMood('wait');A.scoreAnticipation(i,reduced);
    await E.wait(i===answerHistory.length-1?2450:1550);
    dot.classList.remove('anticipating39');dot.classList.add(ok?'right39':'wrong39');dot.textContent=ok?'✓':'×';
    if(ok){revealed++;result.textContent=revealed+' / '+route.length+' point';E.scorePulse(revealed);A.scoreTick(revealed)}
    else{A.scoreMiss(i)}
+   E.scoreMood(ok?'right':'wrong');
    feedback.textContent=ok?'★ Rigtigt! +1 point':'Ikke helt – ingen point denne gang ♥';
-   await E.wait(1150);
+   await E.wait(1800);
   }
-  feedback.textContent='Og det endelige resultat er…';
-  A.scoreLastDrum();await E.wait(2900);
+  feedback.textContent='Og det endelige resultat er…';E.scoreMood('wait');
+  A.scoreLastDrum(reduced);await E.wait(2900);
   result.textContent='Du fik '+score+' af '+route.length+' rigtige!';
   rollButton.textContent='Gennemført!';
   const good=score>=3;
   modal.classList.remove('scoreSuspense36');modal.classList.add(good?'scoreGood36':'scoreLow36');
   $('theme').textContent=score===route.length?'🏆':good?'🎉':'💗';
   feedback.textContent=score===route.length?'Fantastisk! Alle svar var rigtige!':good?'★ YEAH! Godt gået! ★':'Øv! Måske næste gang. ♥';
-  A.scoreResult(good);A.voice(good?'laughter':'wrong');
-  if(good){
-   E.modalBurst('victory');
-   const celebration=score===route.length?E.victory(pos,true):E.crownCheer();
-   await Promise.all([celebration,E.candyFireworks(true)]);
-  }else{
-   E.cheer('gentle');
-   await E.candyFireworks(false);
-   E.uncheer();
-  }
+  E.scoreMood(good?'win':'loss');E.finalScoreReveal();A.scoreResult(good);A.voice(good?'laughter':'wrong');
+  if(good){E.modalBurst('victory');await E.candyFireworks(true)}
+  else{await E.candyFireworks(false)}
   const replay=document.createElement('button');replay.type='button';replay.textContent='Spil igen ✨';replay.onclick=restart;answers.append(replay);modal.classList.add('victory');modal.hidden=false;phase='finished';setTimeout(()=>{if(phase==='finished')replay.focus({preventScroll:true})},600)
  }
- function restart(){if(phase!=='finished')return;stopIdle();A.stopVoice();A.finaleMusic(false);A.click();modal.hidden=true;modal.classList.remove('victory','closing','scoreSuspense36','scoreGood36','scoreLow36');E.clearModalFx();turn=0;pos=0;score=0;answerHistory=[];started=false;E.reset();E.position(0,false);progress();phase='ready';$('status').textContent='Klar til en ny magisk omgang?';rollButton.textContent='Rul med Tha ternings';rollButton.disabled=false;rollButton.focus({preventScroll:true});scheduleIdle()}
+ function restart(){if(phase!=='finished')return;stopIdle();A.stopVoice();A.finaleMusic(false);A.click();modal.hidden=true;modal.classList.remove('victory','closing','scoreSuspense36','scoreGood36','scoreLow36');E.endScoreStage();E.clearModalFx();turn=0;pos=0;score=0;answerHistory=[];started=false;E.reset();E.position(0,false);progress();phase='ready';$('status').textContent='Klar til en ny magisk omgang?';rollButton.textContent='Rul med Tha ternings';rollButton.disabled=false;rollButton.focus({preventScroll:true});scheduleIdle()}
  E.init();E.position(0,false);progress();if(!valid){phase='error';rollButton.disabled=true;$('status').textContent='Konfigurationen skal have fem gyldige spørgsmål og terningkast.'}else {phase='intro';rollButton.disabled=true;window.MeaIntro(()=>{phase='ready';rollButton.disabled=false;A.init();A.voice('hello');started=true;rollButton.focus({preventScroll:true});scheduleIdle()})}
  const gear=$('settingsToggle'),settings=$('settingsPanel'),settingsClose=$('settingsClose');
- function setSettings(open,restore=false){settings.hidden=!open;gear.setAttribute('aria-expanded',String(open));if(open)settingsClose.focus({preventScroll:true});else if(restore)gear.focus({preventScroll:true})}
+ function setSettings(open,restore=false){settings.hidden=!open;for(let i=0;i<=route.length;i++)$('testFinale'+i).disabled=phase!=='ready'||turn!==0;gear.setAttribute('aria-expanded',String(open));if(open)settingsClose.focus({preventScroll:true});else if(restore)gear.focus({preventScroll:true})}
  gear.onclick=()=>{A.click();setSettings(settings.hidden,!settings.hidden)};settingsClose.onclick=()=>{A.click();setSettings(false,true)};
+ async function testFinale(count){
+  if(phase!=='ready'||turn!==0||!valid||!Number.isInteger(count)||count<0||count>route.length)return;
+  phase='returning';stopIdle();setSettings(false);rollButton.disabled=true;A.init();A.click();
+  answerHistory=route.map((_,i)=>[0,2,4,1,3].slice(0,count).includes(i));
+  score=count;turn=route.length;pos=0;E.position(0,false);progress();
+  try{await finale()}catch(e){fail(e)}
+ }
+ for(let i=0;i<=route.length;i++)$('testFinale'+i).onclick=()=>testFinale(i);
  document.addEventListener('pointerdown',e=>{if(!settings.hidden&&!settings.contains(e.target)&&!gear.contains(e.target))setSettings(false)});
  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!settings.hidden){e.preventDefault();setSettings(false,true)}});
  rollButton.onclick=()=>{setSettings(false);return roll()};$('mute').onclick=A.toggleSfx;$('musicMute').onclick=A.toggleMusic;

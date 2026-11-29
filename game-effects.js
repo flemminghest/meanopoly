@@ -205,6 +205,40 @@ const GameEffects=(()=>{
  }
  function confetti(){for(let i=0;i<(reduced?10:65);i++){const e=add('i','confetti15');e.style.left=Math.random()*100+'%';e.style.setProperty('--c',['#ff79ac','#ffd252','#a9e8bd','#b9a0ff','#7acdec'][i%5]);e.style.setProperty('--drift',(Math.random()*160-80)+'px');e.style.animationDelay=Math.random()*.8+'s';e.style.animationDuration=(2.4+Math.random()*1.4)+'s';remove(e,4900)}}
  function finaleFocus(pos,on){const [x,y]=xy[pos];board.style.setProperty('--camera-x',x/8.5+'%');board.style.setProperty('--camera-y',y/8.5+'%');board.classList.toggle('camera16',on);$('glow').classList.toggle('on',on);if(on){ring(x,y);tilePulse(x,y,true)}}
+ let scoreStage=null,scoreSprite=null,scoreBlinkTimer=null,scoreMoodName='wait';
+ function endScoreStage(){
+  clearTimeout(scoreBlinkTimer);scoreBlinkTimer=null;scoreStage?.remove();scoreStage=null;scoreSprite=null;
+  board.classList.remove('finalStage41');const m=$('modal');m.classList.remove('finalStage41','moodWait41','moodRight41','moodWrong41','moodWin41','moodLoss41','finalResult41');$('question').classList.remove('finalResultPop41');
+ }
+ function stageBlink(){
+  clearTimeout(scoreBlinkTimer);
+  if(!scoreSprite)return;
+  scoreBlinkTimer=setTimeout(()=>{
+   if(!scoreSprite)return;
+   if(scoreMoodName==='wait'||scoreMoodName==='loss'){scoreSprite.src=blinkArt;scoreBlinkTimer=setTimeout(()=>{if(scoreSprite){scoreSprite.src=openArt;stageBlink()}},150)}
+   else stageBlink();
+  },2200+Math.random()*1600);
+ }
+ function startScoreStage(){
+  endScoreStage();const m=$('modal');m.classList.add('finalStage41');board.classList.add('finalStage41');
+  scoreStage=add('div','scoreMea41',null,null,m);scoreStage.setAttribute('aria-hidden','true');
+  const halo=add('div','scoreHalo41',null,null,scoreStage);
+  scoreSprite=add('img','scoreSprite41',null,null,scoreStage);scoreSprite.alt='';scoreSprite.src=openArt;
+  scoreMood('wait');
+ }
+ function scoreMood(mood){
+  if(!scoreStage||!scoreSprite)return;
+  scoreMoodName=mood;const m=$('modal');
+  m.classList.remove('moodWait41','moodRight41','moodWrong41','moodWin41','moodLoss41');
+  const names={wait:'Wait',right:'Right',wrong:'Wrong',win:'Win',loss:'Loss'};
+  m.classList.add('mood'+names[mood]+'41');
+  clearTimeout(scoreBlinkTimer);
+  scoreSprite.src=mood==='right'||mood==='win'?waveArt:openArt;
+  fresh(scoreStage,'react41');stageBlink();
+ }
+ function finalScoreReveal(){
+  $('modal').classList.add('finalResult41');$('question').classList.remove('scorePop36');fresh($('question'),'finalResultPop41');
+ }
  function scorePulse(points){fresh($('question'),'scorePop36');if(points>0)modalBurst('answer',$('question'))}
  async function crownCheer(){cheer();await wait(1450);uncheer();gesture(true);await wait(1650);stopGesture()}
  async function candyFireworks(good){
@@ -217,5 +251,5 @@ const GameEffects=(()=>{
   }await wait(850)
  }
  async function victory(pos,quiet=false){const [x,y]=xy[pos];board.style.setProperty('--camera-x',x/8.5+'%');board.style.setProperty('--camera-y',y/8.5+'%');board.classList.add('camera16');$('glow').classList.add('on','landing');banner('HURRA!');confetti();fresh(pawn,'victory16');if(!quiet){GameAudio.fanfare();GameAudio.voice('laughter')}for(let i=0;i<5;i++){burst(i%2?x:130+Math.random()*590,i%2?y:140+Math.random()*480,['★','💗','✦','🎉'],27);await wait(440)}pawn.classList.remove('victory16');gesture(true);await wait(1650);stopGesture();board.classList.remove('camera16');await wait(350);confetti()}
- return {init,reset,position,roll,hop,landing,questionArt,burst,cheer,uncheer,gesture,stopGesture,bubble,confetti,victory,wait,finalTransform,modalBurst,clearModalFx,correctCelebration,finaleFocus,scorePulse,crownCheer,candyFireworks};
+ return {init,reset,position,roll,hop,landing,questionArt,burst,cheer,uncheer,gesture,stopGesture,bubble,confetti,victory,wait,finalTransform,modalBurst,clearModalFx,correctCelebration,finaleFocus,scorePulse,startScoreStage,endScoreStage,scoreMood,finalScoreReveal,crownCheer,candyFireworks};
 })();

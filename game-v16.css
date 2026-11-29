@@ -385,3 +385,43 @@
 @keyframes revealHeartbeat39{from{transform:scale(1)}to{transform:scale(1.13)}}
 @keyframes revealPop39{from{transform:scale(.7)}65%{transform:scale(1.17)}to{transform:scale(1)}}
 @media(prefers-reduced-motion:reduce){.finalScoreMark39{animation:none!important}}
+
+/* Finale: original artwork beside the score, board pawn remains on START. */
+.board.finalStage41>.pawn,.board.finalStage41>.pawnShadow17{visibility:hidden}
+.board .modal.finalStage41{display:grid;grid-template-columns:minmax(0,30%) minmax(0,66%);gap:1%;align-items:center;justify-content:center;padding:3%;overflow:hidden;isolation:isolate;background:radial-gradient(ellipse at 20% 58%,#c299e5a6,#21162fe8 75%);transition:background .45s,box-shadow .45s}
+.board .modal.finalStage41[hidden]{display:none!important}
+.modal.finalStage41 .panel{grid-column:2;grid-row:1;width:100%;max-width:none;max-height:95%;padding:clamp(8px,2.3vmin,24px);z-index:2;transition:background .45s,box-shadow .45s,border-color .45s}
+.modal.finalStage41 .panel h2{font-size:clamp(20px,5vmin,43px)}
+.modal.finalStage41 .panel #theme{font-size:clamp(20px,4vmin,40px)!important}
+.modal.finalStage41 .panel #question{font-size:clamp(17px,4.6vmin,41px);line-height:1.16;overflow-wrap:anywhere}
+.modal.finalStage41 .panel #feedback{min-height:2.5em;font-size:clamp(11px,2.6vmin,18px);line-height:1.2}
+.modal.finalStage41 .finalScoreMarks39{gap:clamp(3px,1vmin,8px);margin:4px 0}
+.modal.finalStage41 .finalScoreMark39{width:clamp(22px,6vmin,52px);font-size:clamp(14px,3vmin,27px)}
+.scoreMea41{position:relative;grid-column:1;grid-row:1;width:100%;height:100%;min-height:0;display:flex;align-items:center;justify-content:center;z-index:4;pointer-events:none}
+.scoreSprite41{display:block;width:86%;height:auto;max-height:74%;object-fit:contain;filter:drop-shadow(0 10px 8px #120b2599);transform-origin:50% 92%;z-index:1;animation:meaWait41 2.2s ease-in-out infinite}
+.scoreHalo41{position:absolute;inset:12% -6%;border-radius:50%;background:radial-gradient(ellipse,#ffd7ff88,transparent 66%);transition:background .45s}
+.modal.finalStage41.moodRight41,.modal.finalStage41.moodWin41{background:radial-gradient(ellipse at 20% 58%,#ffd26bcc,#57321fe8 73%);box-shadow:inset 0 0 70px #ffca6a88}
+.modal.finalStage41.moodWrong41,.modal.finalStage41.moodLoss41{background:radial-gradient(ellipse at 20% 58%,#a6b8e9a8,#27223ee8 73%);box-shadow:inset 0 0 70px #9499d855}
+.modal.finalStage41.moodRight41 .panel,.modal.finalStage41.moodWin41 .panel{background:linear-gradient(145deg,#fff9cf,#ffdf9e,#ffd2df);border-color:#ffdb64;box-shadow:0 0 0 4px #fff5b5,0 0 45px #ffc955}
+.modal.finalStage41.moodWrong41 .panel,.modal.finalStage41.moodLoss41 .panel{background:linear-gradient(145deg,#f1eaff,#e4e5f6,#f7e3ed);border-color:#c9b9e8;box-shadow:0 0 0 3px #f5eaff,0 0 26px #b5a8d388}
+.moodRight41 .scoreHalo41,.moodWin41 .scoreHalo41{background:radial-gradient(ellipse,#ffe67fc9,transparent 68%)}
+.moodWrong41 .scoreHalo41,.moodLoss41 .scoreHalo41{background:radial-gradient(ellipse,#c2c8ff77,transparent 68%)}
+.moodRight41 .scoreMea41.react41 .scoreSprite41{animation:meaJoy41 .72s cubic-bezier(.2,.7,.3,1) 2}
+.moodWrong41 .scoreMea41.react41 .scoreSprite41{animation:meaSad41 1.5s ease-in-out both}
+.moodWin41 .scoreMea41.react41 .scoreSprite41{animation:meaWin41 1.2s ease-in-out infinite}
+.moodLoss41 .scoreMea41.react41 .scoreSprite41{animation:meaLoss41 2.4s ease-in-out infinite}
+@keyframes meaWait41{0%,100%{transform:translateY(0) rotate(-1deg)}50%{transform:translateY(-3px) rotate(1deg)}}
+@keyframes meaJoy41{0%,100%{transform:translateY(0) rotate(0)}35%{transform:translateY(-12%) rotate(-7deg)}70%{transform:translateY(-4%) rotate(6deg)}}
+@keyframes meaSad41{0%{transform:none}40%,75%{transform:translateY(3%) rotate(-9deg)}100%{transform:rotate(-4deg)}}
+@keyframes meaWin41{0%,100%{transform:translateY(0) rotate(-5deg)}30%{transform:translateY(-13%) rotate(7deg)}65%{transform:translateY(-3%) rotate(-6deg)}}
+@keyframes meaLoss41{0%,100%{transform:rotate(-7deg) translateY(2%)}50%{transform:rotate(-3deg) translateY(3%)}}
+.modal.finalStage41 #question.finalResultPop41{animation:finalResultPop41 1.4s cubic-bezier(.18,.75,.32,1) both;text-shadow:0 2px #fff,0 0 16px #ffde84;font-size:clamp(21px,5vmin,48px)}
+.modal.finalStage41.moodLoss41 #question.finalResultPop41{text-shadow:0 2px #fff,0 0 12px #d3c6ef;color:#75577e}
+@keyframes finalResultPop41{0%{opacity:0;transform:translateY(12px) scale(.55)}45%{opacity:1;transform:scale(1.16)}70%{transform:scale(.96)}100%{opacity:1;transform:scale(1)}}
+.finaleTest41{margin-top:10px;border-top:1px solid #d7b7ce;padding-top:8px}
+.finaleTest41 p{font-size:11px;margin:4px 0 7px;color:#815773}
+.finaleTestGrid41{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+.settingsPanel28 .finaleTestGrid41 button{font-size:12px;padding:6px 3px;min-height:28px;white-space:nowrap}
+.settingsPanel28{max-height:calc(100dvh - 30px);overflow-y:auto}
+@media(max-width:540px),(max-height:570px){.modal.finalStage41 .panel{padding:7px;border-width:3px}.modal.finalStage41 .panel h2{font-size:clamp(15px,4.4vmin,25px)}.modal.finalStage41 .panel .stars{font-size:10px;margin:0}.modal.finalStage41 .panel #question{margin:5px 0}.modal.finalStage41 .panel #feedback{min-height:2em}.modal.finalStage41 .panel .answers button{min-height:25px;padding:5px;font-size:11px}.modal.finalStage41 #answers:has(.finalScoreMarks39){gap:4px}}
+@media(prefers-reduced-motion:reduce){.scoreSprite41,.modal.finalStage41 #question.finalResultPop41{animation:none!important}.modal.finalStage41,.modal.finalStage41 .panel{transition:none!important}}

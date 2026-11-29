@@ -52,7 +52,7 @@ function questionTheme(){if(muted||!ctx)return;
  [[60,.0],[65,.26],[67,.48],[60,.74]].forEach(([n,t])=>bell(440*2**((n-69)/12),.36,.019,t));
  bell(1318.51,.47,.022,.78);bell(1567.98,.35,.012,.87);
 }
-function finaleMusic(quiet){finaleQuiet=quiet;rampMusic(quiet?0:.34,quiet?1100:650)}
+function finaleMusic(quiet){finaleQuiet=quiet;rampMusic(quiet?0:.34,quiet?2200:650)}
 function drumHit(at=0,power=.6,bass=false){
  noise(.115,.095*power,1850,at,'bandpass',900);
  noise(.07,.055*power,5200,at,'highpass',2500);
@@ -62,10 +62,10 @@ function scoreBuild(short=false){
  if(short){drumHit(0,.65,true);return}
  let at=0,i=0;while(at<3.6){const p=at/3.6;drumHit(at,.35+p*.55,i++%4===0);at+=.24-.16*p}
 }
-function scorePrelude(){[0,.68,1.32,1.92,2.48,3.0,3.45].forEach((at,i)=>{drumHit(at,.45+i*.05,true);tone(73+i*5,.35,.035,at,'triangle')})}
-function scoreAnticipation(i){[0,.38,.76,1.1].forEach((at,j)=>drumHit(at,.4+j*.1,j===0||j===3));bell(392*2**(i/12),.38,.028,.12)}
+function scorePrelude(short=false){if(short){drumHit(0,.65,true);return}let at=0,i=0;while(at<3.8){drumHit(at,.4+at*.12,i%4===0);if(i%4===0)tone(73+i*1.5,.25,.025,at,'triangle');i++;at+=.26-at*.047}}
+function scoreAnticipation(i,short=false){if(short){drumHit(0,.55,true);return}[0,.38,.76,1.1].forEach((at,j)=>drumHit(at,.4+j*.1,j===0||j===3));bell(392*2**(i/12),.38,.028,.12)}
 function scoreMiss(i){drumHit(0,.55,true);bell(330-i*9,.3,.055,.08);bell(247,.4,.035,.24)}
-function scoreLastDrum(){let at=0,i=0;while(at<2.2){drumHit(at,.45+at*.16,i++%3===0);at+=.18-at*.045}drumHit(2.35,.9,true)}
+function scoreLastDrum(short=false){if(short){drumHit(0,.8,true);return}let at=0,i=0;while(at<2.2){drumHit(at,.45+at*.16,i++%3===0);at+=.18-at*.045}drumHit(2.35,.9,true)}
 function scoreTick(points){drumHit(0,.8,true);const f=440*2**(points/6);[1,1.25,1.5,2].forEach((m,i)=>bell(f*m,.4,.055-i*.009,.06+i*.1))}
 function scoreResult(ok){
  drumHit(0,.9,true);
