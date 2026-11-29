@@ -334,10 +334,15 @@
 .pawnShadow17.walking18{animation-duration:.3s}
 .nuggetQuestionArt{display:flex;align-items:center;justify-content:center;gap:clamp(5px,1.5vw,14px);margin:0 auto 10px;position:relative;z-index:2}
 .nuggetQuestionArt[hidden]{display:none}
-.nuggetPreview{width:clamp(26px,6.5vw,60px);aspect-ratio:1.2;display:block;background:radial-gradient(circle at 22% 20%,#ffdf78 0 5%,transparent 7%),radial-gradient(circle at 70% 30%,#cc7a11 0 5%,transparent 8%),repeating-radial-gradient(ellipse at 45% 35%,#f9c451 0 3px,#eaa32b 4px 6px,#c97b16 7px 8px);box-shadow:inset 0 3px 7px #fff2a0,inset 0 -5px 8px #ad5c12}
-.nugShape-ball{clip-path:polygon(50% 2%,70% 6%,86% 19%,95% 38%,96% 58%,86% 79%,70% 94%,48% 98%,27% 92%,11% 79%,3% 59%,5% 35%,18% 14%,34% 5%);aspect-ratio:1.12}
-.nugShape-bell{clip-path:polygon(48% 1%,64% 6%,74% 18%,80% 42%,87% 62%,96% 78%,91% 91%,71% 97%,26% 96%,8% 89%,4% 77%,14% 58%,21% 35%,26% 16%,36% 6%);aspect-ratio:1.02}
-.nugShape-boot{clip-path:polygon(22% 3%,45% 4%,59% 15%,62% 39%,72% 44%,89% 43%,97% 56%,98% 75%,89% 89%,69% 97%,34% 95%,11% 86%,4% 72%,9% 50%,12% 23%);aspect-ratio:1.15}
-.nugShape-bone{clip-path:polygon(10% 10%,23% 4%,38% 11%,49% 24%,62% 13%,79% 4%,93% 13%,98% 31%,92% 50%,97% 70%,91% 89%,78% 96%,62% 86%,50% 75%,37% 88%,20% 97%,7% 88%,2% 70%,9% 50%,3% 31%);aspect-ratio:1.5}
+.nuggetPreview{width:clamp(26px,6.5vw,60px);display:block;flex-shrink:0}
+.nug,.nuggetPreview{
+  background:radial-gradient(circle at 24% 26%,#ffe1a2 0 3%,transparent 5%),radial-gradient(circle at 67% 68%,#be782c 0 3%,transparent 5%),radial-gradient(circle at 75% 24%,#efb65d 0 4%,transparent 6%),linear-gradient(150deg,#f5cd78,#dfa047 65%,#c38637);
+  box-shadow:inset 0 3px 5px #fff0b299,inset 0 -4px 6px #9c551b44,0 3px 5px #70401833;
+  clip-path:none;
+}
+.nugShape-ball{aspect-ratio:1.13;border-radius:48% 52% 46% 54% / 48% 46% 54% 52%}
+.nugShape-bell{aspect-ratio:1.15;border-radius:45% 48% 30% 32% / 57% 57% 30% 30%}
+.nugShape-boot{aspect-ratio:1.27;border-radius:40% 54% 43% 30% / 46% 60% 38% 42%}
+.nugShape-bone{aspect-ratio:1.42;border-radius:44% 40% 42% 46% / 37% 42% 48% 50%}
 @media(max-width:540px),(max-height:600px){.nuggetQuestionArt{margin-bottom:5px;gap:7px}.nuggetPreview{width:clamp(23px,5.5vmin,42px)}.modal:not(.victory) .panel:has(.nuggetQuestionArt:not([hidden])){padding-block:8px}.panel:has(.nuggetQuestionArt:not([hidden])) #question{margin:5px 0}}
 @media(prefers-reduced-motion:reduce){.pawn.walking18,.pawnShadow17.walking18{transition-duration:.01s!important;animation-duration:.01s!important}}
