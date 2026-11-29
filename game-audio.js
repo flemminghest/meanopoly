@@ -38,6 +38,10 @@ function questionTheme(){if(muted||!ctx)return;
  [[60,.0],[65,.26],[67,.48],[60,.74]].forEach(([n,t])=>bell(440*2**((n-69)/12),.36,.019,t));
  bell(1318.51,.47,.022,.78);bell(1567.98,.35,.012,.87);
 }
+function scoreBuild(){
+ [130.81,155.56,196,233.08,261.63].forEach((f,i)=>bell(f,.38,.06,[0,.38,.68,.92,1.12][i]));
+}
+function scoreTick(points){bell(440*2**(points/6),.28,.07)}
 function diceRattle(){noise(.065,.05,850,0,'bandpass',400);tone(190+Math.random()*210,.065,.025)}
 function chime(){[72,76,79,84].forEach((n,i)=>tone(440*2**((n-69)/12),.38,.07,i*.09))}
 function rampMusic(value,ms=240){
@@ -77,5 +81,5 @@ function answer(ok){if(ok){chime();bell(1319,.45,.035,.3)}else{bell(587,.28,.035
 function close(){bell(784,.24,.025);bell(523,.27,.018,.08)}
 function fanfare(){[523,659,784,1047,988,1047,1319].forEach((f,i)=>bell(f,.65,.046,i*.15));[262,330,392,523].forEach((f,i)=>bell(f,.7,.028,.25+i*.3))}
 setupMusic();
-return {init,voice,stopVoice,toggleMusic,toggleSfx,replaceMusic,click,pass,diceRattle,diceResult,hopSound,hopImpact,footstep,land,nugFall,nugLand,nugPoof,questionSound,questionTheme,answer,close,fanfare,bell};
+return {init,voice,stopVoice,toggleMusic,toggleSfx,replaceMusic,click,pass,diceRattle,diceResult,hopSound,hopImpact,footstep,land,nugFall,nugLand,nugPoof,questionSound,questionTheme,answer,close,fanfare,bell,scoreBuild,scoreTick};
 })();

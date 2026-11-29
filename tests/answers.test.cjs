@@ -4,9 +4,11 @@ const config=fs.readFileSync('game-config.js','utf8'),game=fs.readFileSync('game
 function node(){const classes=new Set();return {children:[],hidden:false,disabled:false,textContent:'',classList:{add(...a){a.forEach(x=>classes.add(x))},remove(...a){a.forEach(x=>classes.delete(x))},contains(x){return classes.has(x)}},append(n){this.children.push(n)},replaceChildren(){this.children=[]},get firstElementChild(){return this.children[0]},setAttribute(){},focus(){},addEventListener(){}}}
 async function simulate(select){
  const nodes=new Map(),$=id=>{if(!nodes.has(id))nodes.set(id,node());return nodes.get(id)};
- const events=[],noop=()=>{},asyncNoop=async()=>{};const art=[];
- const E=new Proxy({questionArt:s=>art.push(s?.illustration||null),correctCelebration:async()=>events.push('win'),victory:async()=>events.push('finalwin'),modalBurst:kind=>events.push('burst:'+kind)}, {get:(t,p)=>t[p]||asyncNoop});
- const A=new Proxy({answer:ok=>events.push('answer:'+ok)}, {get:(t,p)=>t[p]||noop});
+ const events=[],noop=()=>{},asyncNoop=async()=>{};const art=[];const scoreFrames=[];
+ const E=new Proxy({hop:async(from,to)=>events.push('hop:'+from+'>'+to),
+  wait:async()=>{const value=$('question').textContent;if(/^[0-5] \/ 5 point$/.test(value))scoreFrames.push(value)},
+  questionArt:s=>art.push(s?.illustration||null),correctCelebration:async()=>events.push('win'),victory:async()=>events.push('finalwin'),modalBurst:kind=>events.push('burst:'+kind)}, {get:(t,p)=>t[p]||asyncNoop});
+ const A=new Proxy({answer:ok=>events.push('answer:'+ok),scoreBuild:()=>events.push('build'),scoreTick:points=>events.push('tick:'+points)}, {get:(t,p)=>t[p]||noop});
  const ctx=vm.createContext({$,GameEffects:E,GameAudio:A,document:{hidden:false,createElement:node,addEventListener:noop},window:{MeaIntro:cb=>cb()},setTimeout:()=>0,clearTimeout:noop,console});
  vm.runInContext(config+'\nthis.routeForTest=stops;',ctx);vm.runInContext(game,ctx);
  const route=ctx.routeForTest;let expectedScore=0;
@@ -18,6 +20,14 @@ async function simulate(select){
   assert.equal($('feedback').textContent,correct?'★ Rigtigt! ★':'Ikke helt rigtigt. Det rigtige svar er: '+stop.a[stop.correct]);
   await pending;assert.equal(events.includes('answer:true'),correct);assert.equal(events.includes('answer:false'),!correct);assert.equal(events.includes('win'),correct);assert.equal(events.includes('burst:answer'),correct);
  }
+ const build=events.indexOf('build');
+ assert.ok(build>0);
+ const home=events.slice(0,build).filter(event=>event.startsWith('hop:'));
+ assert.ok(home.length>0);
+ assert.match(home.at(-1),/>0$/);
+ assert.equal(events.slice(build).some(event=>event.startsWith('hop:')),false);
+ assert.deepEqual(scoreFrames,Array.from({length:expectedScore+1},(_,i)=>i+' / 5 point'));
+ assert.deepEqual(events.filter(event=>event.startsWith('tick:')),Array.from({length:expectedScore},(_,i)=>'tick:'+(i+1)));
  assert.equal($('question').textContent,'Du fik '+expectedScore+' af '+route.length+' rigtige!');
  assert.equal(events.includes('finalwin'),expectedScore===route.length);assert.equal(art.at(-1),null);assert.deepEqual(Array.from(route,s=>s.roll),[4,5,5,1,3]);assert.equal(route[1].a[route[1].correct],'Ball, Bell, Boot og Bone');
 }

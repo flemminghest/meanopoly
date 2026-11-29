@@ -38,7 +38,7 @@ window.MeaIntro=function(onPlay){
  <path d="M16 104 Q14 110 17 116 M25 91 L24 98" fill="none" stroke="#ffe4bb" stroke-linecap="round" stroke-width="1.8"/></g></svg>
  </div><div class="heroTwinkle" aria-hidden="true">✦</div></div>
  <div class="heroReveal"><div class="heroSign"><div class="heroCrown" aria-hidden="true">✦ ★ ✦</div><h1>MeaNopoli</h1><p>Et magisk eventyr venter!</p></div></div><button class="introPlay heroPlay28" type="button" hidden>SPIL <span aria-hidden="true">★</span></button></div>
- <div class="heroBurst" aria-hidden="true"></div><button type="button" class="introSkip">Spring intro over</button>`;
+ <div class="heroBurst" aria-hidden="true"></div><div class="introControls"><button type="button" id="introFull" aria-pressed="false">⛶ Fuld skærm</button><button type="button" class="introSkip">Spring intro over</button></div>`;
  document.body.append(root);main.inert=true;
  root.querySelector('.heroOriginal').src=source.src;root.querySelector('.heroWink').src=blinkArt;root.querySelector('.heroBlink30').src=blinkArt;
 
@@ -53,9 +53,16 @@ window.MeaIntro=function(onPlay){
  function reveal(){if(finished)return;finished=true;clearTimeout(timer);root.classList.add('introReady');play.hidden=false;skip.hidden=true;play.focus({preventScroll:true})}
  function run(){clearTimeout(timer);root.classList.remove('heroRunning');void root.offsetWidth;root.classList.add('heroRunning');timer=setTimeout(reveal,reduced?0:10000)}
  function startAudio(){try{overture=introOverture()}catch(e){console.warn('Intro audio unavailable',e)}}
- function unlock(e){if(finished||e.target?.closest?.('.introSkip,.introPlay'))return;if(overture?.context.state==='running')return;overture?.stop();startAudio();run()}
+ function unlock(e){if(finished||e.target?.closest?.('button'))return;if(overture?.context.state==='running')return;overture?.stop();startAudio();run()}
  root.addEventListener('pointerdown',unlock);root.addEventListener('keydown',e=>{if(e.key!=='Escape'&&e.key!=='Tab')unlock(e)});
  skip.onclick=()=>{overture?.stop();reveal()};play.onclick=()=>{overture?.stop();root.remove();main.inert=false;onPlay()};
- root.addEventListener('keydown',e=>{if(e.key==='Tab'){e.preventDefault();(finished?play:skip).focus()}if(e.key==='Escape')skip.click()});
+ root.addEventListener('keydown',e=>{if(e.key==='Tab'){
+   const buttons=[...root.querySelectorAll('button:not([hidden]):not([disabled])')];
+   if(!buttons.length)return;
+   const current=buttons.indexOf(document.activeElement);
+   const next=current<0?(e.shiftKey?buttons.length-1:0):(current+(e.shiftKey?-1:1)+buttons.length)%buttons.length;
+   e.preventDefault();buttons[next].focus();
+  }
+  if(e.key==='Escape'&&!document.fullscreenElement)skip.click()});
  skip.focus({preventScroll:true});startAudio();run();
 };

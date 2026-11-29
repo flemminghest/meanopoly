@@ -40,9 +40,48 @@
   }catch(e){fail(e)}
  }
  async function finale(){
-  phase='victory';stopIdle();$('status').textContent='Alle fem spørgsmål er besvaret!';rollButton.disabled=true;rollButton.textContent='Gennemført!';if(score===route.length)await E.victory(pos);else{E.gesture(true);await E.wait(1000);E.stopGesture()}
-  $('counter').textContent=route.length+' af '+route.length+' spørgsmål besvaret';$('heading').textContent='MeaNopoli';$('theme').textContent=score===route.length?'🏆':'💗';E.questionArt(null);$('question').textContent='Du fik '+score+' af '+route.length+' rigtige!';$('feedback').classList.remove('answerCorrect29','answerWrong29');$('feedback').textContent=score===route.length?'Fantastisk! Alle svar var rigtige!':'Tak for spillet! ♥';answers.replaceChildren();
-  const replay=document.createElement('button');replay.type='button';replay.textContent='Spil igen ✨';replay.onclick=restart;answers.append(replay);modal.classList.add('victory');modal.hidden=false;A.voice('thank you');if(score===route.length)E.modalBurst('victory');phase='finished';setTimeout(()=>{if(phase==='finished')replay.focus({preventScroll:true})},600)
+  phase='returning';stopIdle();
+  $('status').textContent='Mea går tilbage til START…';
+  rollButton.textContent='På vej til START…';
+  for(let step=0;pos!==0;step++){
+   const next=(pos+1)%xy.length;
+   await E.hop(pos,next,step);
+   pos=next;
+  }
+  phase='revealing';
+  $('status').textContent='Mea er tilbage på START!';
+  rollButton.textContent='Gennemført!';
+  $('counter').textContent=route.length+' af '+route.length+' spørgsmål besvaret';
+  $('heading').textContent='MeaNopoli';
+  $('theme').textContent='✦';
+  E.questionArt(null);
+  const result=$('question'),feedback=$('feedback');
+  result.textContent='Hvad mon scoren bliver?';
+  feedback.classList.remove('answerCorrect29','answerWrong29');
+  feedback.textContent='';
+  answers.replaceChildren();
+  modal.classList.add('victory');
+  modal.hidden=false;
+  A.scoreBuild();
+  await E.wait(1450);
+  for(let points=0;points<=score;points++){
+   result.textContent=points+' / '+route.length+' point';
+   if(points>0)A.scoreTick(points);
+   await E.wait(points===0?650:480);
+  }
+  result.textContent='Du fik '+score+' af '+route.length+' rigtige!';
+  $('theme').textContent=score===route.length?'🏆':'💗';
+  feedback.textContent=score===route.length?'Fantastisk! Alle svar var rigtige!':'Tak for spillet! ♥';
+  if(score===route.length){
+   E.modalBurst('victory');
+   await E.victory(pos);
+  }else{
+   A.fanfare();
+   E.gesture(true);
+   await E.wait(1000);
+   E.stopGesture();
+  }
+  const replay=document.createElement('button');replay.type='button';replay.textContent='Spil igen ✨';replay.onclick=restart;answers.append(replay);modal.classList.add('victory');modal.hidden=false;A.voice('thank you');phase='finished';setTimeout(()=>{if(phase==='finished')replay.focus({preventScroll:true})},600)
  }
  function restart(){if(phase!=='finished')return;stopIdle();A.stopVoice();A.click();modal.hidden=true;modal.classList.remove('victory','closing');turn=0;pos=0;score=0;started=false;E.reset();E.position(0,false);progress();phase='ready';$('status').textContent='Klar til en ny magisk omgang?';rollButton.textContent='Rul med Tha ternings';rollButton.disabled=false;rollButton.focus({preventScroll:true});scheduleIdle()}
  E.init();E.position(0,false);progress();if(!valid){phase='error';rollButton.disabled=true;$('status').textContent='Konfigurationen skal have fem gyldige spørgsmål og terningkast.'}else {phase='intro';rollButton.disabled=true;window.MeaIntro(()=>{phase='ready';rollButton.disabled=false;A.init();A.voice('hello');started=true;rollButton.focus({preventScroll:true});scheduleIdle()})}
@@ -52,7 +91,28 @@
  document.addEventListener('pointerdown',e=>{if(!settings.hidden&&!settings.contains(e.target)&&!gear.contains(e.target))setSettings(false)});
  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!settings.hidden){e.preventDefault();setSettings(false,true)}});
  rollButton.onclick=()=>{setSettings(false);return roll()};$('mute').onclick=A.toggleSfx;$('musicMute').onclick=A.toggleMusic;
- $('full').onclick=()=>{A.click();if(document.fullscreenElement)document.exitFullscreen?.();else document.documentElement.requestFullscreen?.().catch(()=>{})};
+ function syncFullscreen(){
+  const active=Boolean(document.fullscreenElement);
+  for(const button of [$('full'),$('introFull')].filter(Boolean)){
+   button.disabled=!document.fullscreenEnabled;
+   button.setAttribute('aria-pressed',String(active));
+   button.textContent=active?'⛶ Afslut fuld skærm':'⛶ Fuld skærm';
+  }
+ }
+ async function toggleFullscreen(){
+  A.click();
+  try{
+   if(document.fullscreenElement)await document.exitFullscreen();
+   else await document.documentElement.requestFullscreen();
+  }catch(error){
+   console.warn('Fuld skærm kunne ikke skiftes:',error);
+  }
+ }
+ $('full').onclick=toggleFullscreen;
+ const introFull=$('introFull');
+ if(introFull)introFull.onclick=toggleFullscreen;
+ document.addEventListener('fullscreenchange',syncFullscreen);
+ syncFullscreen();
  $('load').onclick=()=>{A.click();$('file').click()};$('file').onchange=()=>A.replaceMusic($('file').files[0]);
  modal.addEventListener('keydown',e=>{if(e.key!=='Tab'||modal.hidden)return;const buttons=[...answers.children].filter(b=>!b.disabled);if(!buttons.length){e.preventDefault();return}const first=buttons[0],last=buttons[buttons.length-1];if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus()}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}});
 })();
