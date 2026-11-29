@@ -173,7 +173,7 @@ const GameEffects=(()=>{
   board.style.setProperty('--camera-x',x/8.5+'%');board.style.setProperty('--camera-y',y/8.5+'%');board.classList.add('camera16');
   GameAudio.land();GameAudio.voice(stop.name==='Få McNuggets'?'laughter':'anime gasp');stopGesture();fresh(pawn,'arrival20');
   await wait(1550);pawn.classList.remove('arrival20');
-  if(stop.name==='Få McNuggets')await nuggets();else{const icons=stop.name==='Havearbejde'?['🌱','🌸','🦋']:stop.name==='Drivhus'?['🌿','🌼','✨']:stop.name==='Gamle dage'?['✦','📷','🕰️']:['💗','✨','★'];for(let i=0;i<3;i++){await wait(400);burst(x,y,icons,12)}await wait(350)}
+  if(stop.name==='Få McNuggets')await nuggets();else{const icons=stop.name==='Koloniarn'?['🌱','🌸','🦋']:stop.name==='Drivhus'?['🌿','🌼','✨']:stop.name==='Gamle dage'?['✦','📷','🕰️']:['💗','✨','★'];for(let i=0;i<3;i++){await wait(400);burst(x,y,icons,12)}await wait(350)}
   uncheer();board.classList.remove('camera16');await wait(260);
  }
  function confetti(){for(let i=0;i<(reduced?10:65);i++){const e=add('i','confetti15');e.style.left=Math.random()*100+'%';e.style.setProperty('--c',['#ff79ac','#ffd252','#a9e8bd','#b9a0ff','#7acdec'][i%5]);e.style.setProperty('--drift',(Math.random()*160-80)+'px');e.style.animationDelay=Math.random()*.8+'s';e.style.animationDuration=(2.4+Math.random()*1.4)+'s';remove(e,4900)}}

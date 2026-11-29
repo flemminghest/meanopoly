@@ -21,7 +21,9 @@ jobs:
           test -s board-faren.svg
           grep -q 'board-faren.svg' index.html
           grep -q 'Flæskedyret' game-config.js
-          grep -q 'Aksi baksi' game-config.js
+          grep -q 'Mensa' game-config.js
+          grep -q 'Koloniarn' board-faren.svg
+          grep -q '2970' game-config.js
           node --check game.js
           node tests/answers.test.cjs
           node --check game-effects.js
