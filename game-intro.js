@@ -22,7 +22,7 @@ function introOverture(){
  return {context:c,resume,stop(){if(c.state==='closed')return;const t=c.currentTime;master.gain.cancelScheduledValues(t);master.gain.setTargetAtTime(.0001,t,.045);setTimeout(()=>c.close().catch(()=>{}),220)}};
 }
 
-window.MeaIntro=function(onPlay){
+window.MeaIntro=function(onPlay,onTest){
  const main=document.querySelector('main'),source=$('meaSprite');
  const root=document.createElement('section');root.className='meaIntro heroIntro26';root.setAttribute('role','dialog');root.setAttribute('aria-modal','true');root.setAttribute('aria-label','Velkommen til MeaNopoli');
  root.innerHTML=`<div class="introSky" aria-hidden="true"><div class="introRainbow"></div><div class="heroSun"></div></div>
@@ -38,7 +38,7 @@ window.MeaIntro=function(onPlay){
  <path d="M16 104 Q14 110 17 116 M25 91 L24 98" fill="none" stroke="#ffe4bb" stroke-linecap="round" stroke-width="1.8"/></g></svg>
  </div><div class="heroTwinkle" aria-hidden="true">✦</div></div>
  <div class="heroReveal"><div class="heroSign"><div class="heroCrown" aria-hidden="true">✦ ★ ✦</div><h1>MeaNopoli</h1><p>Et magisk eventyr venter!</p></div></div><button class="introPlay heroPlay28" type="button" hidden>SPIL <span aria-hidden="true">★</span></button></div>
- <div class="heroBurst" aria-hidden="true"></div><div class="introControls"><button type="button" id="introFull" aria-pressed="false">⛶ Fuld skærm</button><button type="button" class="introSkip">Spring intro over</button></div>`;
+ <div class="heroBurst" aria-hidden="true"></div><section class="introFinaleTests42" aria-label="Test af afslutning"><strong>Test afslutningen direkte</strong><div class="introFinaleGrid42"><button type="button" data-finale-score="0">0 point</button><button type="button" data-finale-score="1">1 point</button><button type="button" data-finale-score="2">2 point</button><button type="button" data-finale-score="3">3 point</button><button type="button" data-finale-score="4">4 point</button><button type="button" data-finale-score="5">5 point</button></div></section><div class="introControls"><button type="button" id="introFull" aria-pressed="false">⛶ Fuld skærm</button><button type="button" class="introSkip">Spring intro over</button></div>`;
  document.body.append(root);main.inert=true;
  root.querySelector('.heroOriginal').src=source.src;root.querySelector('.heroWink').src=blinkArt;root.querySelector('.heroBlink30').src=blinkArt;
 
@@ -49,13 +49,21 @@ window.MeaIntro=function(onPlay){
  for(let i=0;i<72;i++){const el=document.createElement('i');el.textContent=['★','✦','💗','✧'][i%4];const a=i*Math.PI*2/24;el.style.setProperty('--dx',Math.cos(a)*(140+i%5*35)+'px');el.style.setProperty('--dy',Math.sin(a)*(120+i%6*27)+'px');el.style.setProperty('--delay',([2.1,6.35,8.25][Math.floor(i/24)]+i%5*.09)+'s');burst.append(el)}
  const play=root.querySelector('.introPlay'),skip=root.querySelector('.introSkip');
  const sign=root.querySelector('.heroSign');for(let k=0;k<32;k++){const b=document.createElement('i');b.className='introBulb30';const t=k%8/7,edge=Math.floor(k/8);b.style.left=(edge===0?t*100:edge===1?100:edge===2?100-t*100:0)+'%';b.style.top=(edge===0?0:edge===1?t*100:edge===2?100:100-t*100)+'%';b.style.setProperty('--delay',(-k*.13)+'s');sign.append(b)}
- const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;let timer,finished=false,overture=null;
+ const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;let timer,finished=false,closed=false,overture=null;
  function reveal(){if(finished)return;finished=true;clearTimeout(timer);root.classList.add('introReady');play.hidden=false;skip.hidden=true;play.focus({preventScroll:true})}
  function run(){clearTimeout(timer);root.classList.remove('heroRunning');void root.offsetWidth;root.classList.add('heroRunning');timer=setTimeout(reveal,reduced?0:10000)}
  function startAudio(){try{overture=introOverture()}catch(e){console.warn('Intro audio unavailable',e)}}
  function unlock(e){if(finished||e.target?.closest?.('button'))return;if(overture?.context.state==='running')return;overture?.stop();startAudio();run()}
  root.addEventListener('pointerdown',unlock);root.addEventListener('keydown',e=>{if(e.key!=='Escape'&&e.key!=='Tab')unlock(e)});
- skip.onclick=()=>{overture?.stop();reveal()};play.onclick=()=>{overture?.stop();root.remove();main.inert=false;onPlay()};
+ function closeIntro(){
+  if(closed)return false;
+  closed=true;finished=true;clearTimeout(timer);overture?.stop();root.remove();main.inert=false;return true;
+ }
+ skip.onclick=()=>{overture?.stop();reveal()};
+ play.onclick=()=>{if(closeIntro())return onPlay()};
+ for(const button of root.querySelectorAll('[data-finale-score]')){
+  button.onclick=()=>{const count=Number(button.dataset.finaleScore);if(typeof onTest==='function'&&Number.isInteger(count)&&count>=0&&count<=5&&closeIntro())return onTest(count)};
+ }
  root.addEventListener('keydown',e=>{if(e.key==='Tab'){
    const buttons=[...root.querySelectorAll('button:not([hidden]):not([disabled])')];
    if(!buttons.length)return;
