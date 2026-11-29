@@ -3,6 +3,7 @@
 const GameAudio=(()=>{
 let muted=false,musicMuted=false,gameStarted=false,ctx=null,sfxBus=null,voiceNow=null,voiceToken=0,duckTimer=null,voiceTimer=null,lastEnd=-Infinity,pending=null,localMusicUrl=null;
 const music=$('custom'),lastVoice={},pool={},decoded=new Map(),musicTracks={steelpan:'./music/steelpan-island.mp3',classic:'./music/original.mp3'},embeddedMusic=music.getAttribute('src');
+let finaleQuiet=false;
 let selectedTrack='steelpan',musicSelect=null,musicSwitch=0,musicError=null;
 function setupMusic(){
  const tools=$('load').parentElement,wrap=document.createElement('label');wrap.className='musicChoice18';wrap.textContent='Baggrundsmusik';
@@ -17,7 +18,7 @@ function selectMusic(track,customUrl=null){
  const token=++musicSwitch;music.pause();clearInterval(duckTimer);if(musicError)music.removeEventListener('error',musicError);selectedTrack=track;
  if(musicSelect){musicSelect.value=track}
  musicError=()=>{if(token!==musicSwitch)return;music.removeEventListener('error',musicError);if(track==='steelpan'){if(embeddedMusic){music.src=embeddedMusic;music.load();if(gameStarted&&!musicMuted)music.play().catch(()=>{})}else{console.warn('Steelpan Island kunne ikke indlæses')}}else{selectMusic('steelpan')}};
- music.addEventListener('error',musicError);music.src=track==='custom'?customUrl:musicTracks[track];music.loop=true;music.volume=voiceNow?.12:.34;music.load();
+ music.addEventListener('error',musicError);music.src=track==='custom'?customUrl:musicTracks[track];music.loop=true;music.volume=finaleQuiet?0:voiceNow?.12:.34;music.load();
  if(gameStarted&&!musicMuted)music.play().catch(()=>{});
 }
 for(const [group,urls] of Object.entries(voiceBank))pool[group]=urls.slice();
@@ -51,13 +52,28 @@ function questionTheme(){if(muted||!ctx)return;
  [[60,.0],[65,.26],[67,.48],[60,.74]].forEach(([n,t])=>bell(440*2**((n-69)/12),.36,.019,t));
  bell(1318.51,.47,.022,.78);bell(1567.98,.35,.012,.87);
 }
-function scoreBuild(){
- [130.81,155.56,196,233.08,261.63].forEach((f,i)=>bell(f,.38,.06,[0,.38,.68,.92,1.12][i]));
+function finaleMusic(quiet){finaleQuiet=quiet;rampMusic(quiet?0:.34,quiet?1100:650)}
+function drumHit(at=0,power=.6,bass=false){
+ noise(.115,.095*power,1850,at,'bandpass',900);
+ noise(.07,.055*power,5200,at,'highpass',2500);
+ slide(bass?135:225,bass?52:115,.13,.095*power,at);
 }
-function scoreTick(points){bell(440*2**(points/6),.28,.07)}
+function scoreBuild(short=false){
+ if(short){drumHit(0,.65,true);return}
+ let at=0,i=0;while(at<2.35){const p=at/2.35;drumHit(at,.35+p*.55,i++%4===0);at+=.19-.115*p}
+}
+function scoreTick(points){drumHit(0,.8,true);bell(440*2**(points/6),.32,.065,.06)}
+function scoreResult(ok){
+ drumHit(0,.9,true);
+ if(ok){noise(.45,.065,4600,0,'highpass',1500);fanfare()}
+ else{[330,277,196].forEach((f,i)=>{tone(f,.34,.055,.12+i*.23,'triangle');slide(f,f*.78,.28,.035,.12+i*.23)})}
+}
+function candyFirework(){noise(.22,.06,2500,0,'bandpass',420);[784,1047,1319,1568].forEach((f,i)=>bell(f,.42,.043,i*.065))}
+
 function diceRattle(){noise(.065,.05,850,0,'bandpass',400);tone(190+Math.random()*210,.065,.025)}
 function chime(){[72,76,79,84].forEach((n,i)=>tone(440*2**((n-69)/12),.38,.07,i*.09))}
 function rampMusic(value,ms=240){
+ value=finaleQuiet?0:value;
  clearInterval(duckTimer);const start=music.volume,at=performance.now();
  duckTimer=setInterval(()=>{const f=Math.min(1,(performance.now()-at)/ms);music.volume=start+(value-start)*(f*f*(3-2*f));if(f===1)clearInterval(duckTimer)},25);
 }
@@ -65,7 +81,7 @@ function init(){
  if(!gameStarted)gameStarted=true;music.loop=true;
  if(!ctx){try{const C=window.AudioContext||window.webkitAudioContext;if(C){ctx=new C();const compressor=ctx.createDynamicsCompressor();compressor.threshold.value=-18;compressor.knee.value=20;compressor.ratio.value=4;compressor.attack.value=.008;compressor.release.value=.16;sfxBus=ctx.createGain();sfxBus.gain.value=muted?0:.72;sfxBus.connect(compressor).connect(ctx.destination)}}catch(e){ctx=null;sfxBus=null}}
  if(ctx){ctx.resume().catch(()=>{});for(const urls of Object.values(pool))for(const url of urls)decodeVoice(url).catch(()=>{})}
- if(!musicMuted){music.volume=voiceNow?.12:.34;music.play().catch(()=>{})}
+ if(!musicMuted){music.volume=finaleQuiet?0:voiceNow?.12:.34;music.play().catch(()=>{})}
 }
 function stopVoice(){
  pending=null;clearTimeout(voiceTimer);clearTimeout(voiceWatchdog);voiceToken++;
@@ -119,5 +135,5 @@ function unlockAudio(){if(gameStarted&&ctx&&ctx.state!=='running')ctx.resume().c
 document.addEventListener('pointerdown',unlockAudio,{passive:true});
 document.addEventListener('keydown',unlockAudio);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)unlockAudio()});
-return {init,voice,stopVoice,toggleMusic,toggleSfx,replaceMusic,click,pass,diceRattle,diceResult,hopSound,hopImpact,footstep,land,nugFall,nugLand,nugPoof,questionSound,questionTheme,answer,close,fanfare,bell,scoreBuild,scoreTick};
+return {init,voice,stopVoice,toggleMusic,toggleSfx,replaceMusic,click,pass,diceRattle,diceResult,hopSound,hopImpact,footstep,land,nugFall,nugLand,nugPoof,questionSound,questionTheme,answer,close,fanfare,bell,scoreBuild,scoreTick,finaleMusic,scoreResult,candyFirework};
 })();

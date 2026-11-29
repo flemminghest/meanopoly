@@ -177,6 +177,18 @@ const GameEffects=(()=>{
   uncheer();board.classList.remove('camera16');await wait(260);
  }
  function confetti(){for(let i=0;i<(reduced?10:65);i++){const e=add('i','confetti15');e.style.left=Math.random()*100+'%';e.style.setProperty('--c',['#ff79ac','#ffd252','#a9e8bd','#b9a0ff','#7acdec'][i%5]);e.style.setProperty('--drift',(Math.random()*160-80)+'px');e.style.animationDelay=Math.random()*.8+'s';e.style.animationDuration=(2.4+Math.random()*1.4)+'s';remove(e,4900)}}
- async function victory(pos){const [x,y]=xy[pos];board.style.setProperty('--camera-x',x/8.5+'%');board.style.setProperty('--camera-y',y/8.5+'%');board.classList.add('camera16');$('glow').classList.add('on','landing');banner('HURRA!');confetti();fresh(pawn,'victory16');GameAudio.fanfare();GameAudio.voice('laughter');for(let i=0;i<5;i++){burst(i%2?x:130+Math.random()*590,i%2?y:140+Math.random()*480,['★','💗','✦','🎉'],27);await wait(440)}pawn.classList.remove('victory16');gesture(true);await wait(1650);stopGesture();board.classList.remove('camera16');await wait(350);confetti()}
- return {init,reset,position,roll,hop,landing,questionArt,burst,cheer,uncheer,gesture,stopGesture,bubble,confetti,victory,wait,finalTransform,modalBurst,clearModalFx,correctCelebration};
+ function finaleFocus(pos,on){const [x,y]=xy[pos];board.style.setProperty('--camera-x',x/8.5+'%');board.style.setProperty('--camera-y',y/8.5+'%');board.classList.toggle('camera16',on);$('glow').classList.toggle('on',on);if(on){ring(x,y);tilePulse(x,y,true)}}
+ function scorePulse(points){fresh($('question'),'scorePop36');if(points>0)modalBurst('answer',$('question'))}
+ async function crownCheer(){cheer();await wait(1450);uncheer();gesture(true);await wait(1650);stopGesture()}
+ async function candyFireworks(good){
+  const waves=good?5:1,colors=['🍬','🍭','🧁','🍫','★','✦','💗'];
+  for(let w=0;w<waves;w++){
+   if(good)GameAudio.candyFirework();
+   if(modalFx){const cx=[20,80,50,28,73][w],cy=[28,24,43,63,58][w];for(let i=0;i<(reduced?4:good?22:7);i++){
+    const p=add('span','candyFirework36',null,null,modalFx);p.textContent=colors[(i+w)%colors.length];p.style.left=cx+'%';p.style.top=cy+'%';const angle=i*2*Math.PI/(reduced?4:good?22:7),r=(good?55:30)+Math.random()*(good?105:40);p.style.setProperty('--dx',Math.cos(angle)*r+'px');p.style.setProperty('--dy',Math.sin(angle)*r+'px');p.style.setProperty('--spin',(i%2?-1:1)*(90+i*13)+'deg');remove(p,1550)
+   }}await wait(good?410:700)
+  }await wait(850)
+ }
+ async function victory(pos,quiet=false){const [x,y]=xy[pos];board.style.setProperty('--camera-x',x/8.5+'%');board.style.setProperty('--camera-y',y/8.5+'%');board.classList.add('camera16');$('glow').classList.add('on','landing');banner('HURRA!');confetti();fresh(pawn,'victory16');if(!quiet){GameAudio.fanfare();GameAudio.voice('laughter')}for(let i=0;i<5;i++){burst(i%2?x:130+Math.random()*590,i%2?y:140+Math.random()*480,['★','💗','✦','🎉'],27);await wait(440)}pawn.classList.remove('victory16');gesture(true);await wait(1650);stopGesture();board.classList.remove('camera16');await wait(350);confetti()}
+ return {init,reset,position,roll,hop,landing,questionArt,burst,cheer,uncheer,gesture,stopGesture,bubble,confetti,victory,wait,finalTransform,modalBurst,clearModalFx,correctCelebration,finaleFocus,scorePulse,crownCheer,candyFireworks};
 })();

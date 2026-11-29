@@ -360,3 +360,15 @@
 .board .nug:nth-of-type(3n+2),.nuggetPreview:nth-child(3n+2){--nug-light:#d09751;--nug-mid:#b47535;--nug-dark:#814a20}
 @media(max-width:540px),(max-height:600px){.nuggetQuestionArt{margin-bottom:5px;gap:7px}.nuggetPreview{width:clamp(23px,5.5vmin,42px)}.modal:not(.victory) .panel:has(.nuggetQuestionArt:not([hidden])){padding-block:8px}.panel:has(.nuggetQuestionArt:not([hidden])) #question{margin:5px 0}}
 @media(prefers-reduced-motion:reduce){.pawn.walking18,.pawnShadow17.walking18{transition-duration:.01s!important;animation-duration:.01s!important}}
+
+/* 3.6: score suspense and candy fireworks; confined to the finale. */
+.modal.victory.scoreSuspense36 .panel{box-shadow:0 0 0 4px #fff2ab,0 0 45px #eeb15c99,0 10px 0 #c38d6e;animation:scoreBreath36 1.1s ease-in-out infinite alternate}
+@keyframes scoreBreath36{from{box-shadow:0 0 0 4px #ffe5a1,0 0 18px #eeb15c77}to{box-shadow:0 0 0 4px #fff6c7,0 0 55px #ffd26f}}
+.modal.victory #question.scorePop36{font-size:clamp(24px,5.2vw,48px);color:#a85b23;text-shadow:0 2px #fff8d7;line-height:1.15;animation:scorePop36 .44s cubic-bezier(.18,1.4,.3,1) both}
+@keyframes scorePop36{from{transform:scale(.68);opacity:.4}55%{transform:scale(1.14);opacity:1}to{transform:scale(1);opacity:1}}
+.modal.scoreGood36 .panel{box-shadow:0 0 0 5px #ffe8a0,0 0 65px #ffd768,0 10px 0 #c38d6e}
+.modal.scoreGood36 #feedback{color:#a45b24;font-size:clamp(13px,2.2vw,21px)}
+.modal.scoreLow36 #feedback{color:#8e576b}
+.candyFirework36{position:absolute;pointer-events:none;opacity:0;font-size:clamp(18px,3vw,32px);text-shadow:0 0 9px #fff2b0;animation:candyFirework36 1.4s cubic-bezier(.12,.68,.25,1) both}
+@keyframes candyFirework36{0%{opacity:0;transform:translate(-50%,-50%) scale(.15)}12%{opacity:1}40%{transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) rotate(var(--spin)) scale(1.05);opacity:1}100%{transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy) + 65px)) rotate(var(--spin)) scale(.45);opacity:0}}
+@media(prefers-reduced-motion:reduce){.modal.victory.scoreSuspense36 .panel,.modal.victory #question.scorePop36,.candyFirework36{animation-duration:.15s!important;animation-iteration-count:1!important}}

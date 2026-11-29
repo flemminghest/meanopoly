@@ -7,8 +7,8 @@ async function simulate(select){
  const events=[],noop=()=>{},asyncNoop=async()=>{};const art=[];const scoreFrames=[];
  const E=new Proxy({hop:async(from,to)=>events.push('hop:'+from+'>'+to),
   wait:async()=>{const value=$('question').textContent;if(/^[0-5] \/ 5 point$/.test(value))scoreFrames.push(value)},
-  questionArt:s=>art.push(s?.illustration||null),correctCelebration:async()=>events.push('win'),victory:async()=>events.push('finalwin'),modalBurst:kind=>events.push('burst:'+kind)}, {get:(t,p)=>t[p]||asyncNoop});
- const A=new Proxy({answer:ok=>events.push('answer:'+ok),scoreBuild:()=>events.push('build'),scoreTick:points=>events.push('tick:'+points)}, {get:(t,p)=>t[p]||noop});
+  questionArt:s=>art.push(s?.illustration||null),correctCelebration:async()=>events.push('win'),victory:async()=>events.push('finalwin'),modalBurst:kind=>events.push('burst:'+kind),candyFireworks:async good=>events.push('candy:'+good)}, {get:(t,p)=>t[p]||asyncNoop});
+ const A=new Proxy({answer:ok=>events.push('answer:'+ok),scoreBuild:()=>events.push('build'),scoreTick:points=>events.push('tick:'+points),finaleMusic:q=>events.push('music:'+q),scoreResult:ok=>events.push('result:'+ok),voice:g=>events.push('voice:'+g)}, {get:(t,p)=>t[p]||noop});
  const ctx=vm.createContext({$,GameEffects:E,GameAudio:A,document:{hidden:false,createElement:node,addEventListener:noop},window:{MeaIntro:cb=>cb()},setTimeout:()=>0,clearTimeout:noop,console});
  vm.runInContext(config+'\nthis.routeForTest=stops;',ctx);vm.runInContext(game,ctx);
  const route=ctx.routeForTest;let expectedScore=0;
@@ -29,6 +29,6 @@ async function simulate(select){
  assert.deepEqual(scoreFrames,Array.from({length:expectedScore+1},(_,i)=>i+' / 5 point'));
  assert.deepEqual(events.filter(event=>event.startsWith('tick:')),Array.from({length:expectedScore},(_,i)=>'tick:'+(i+1)));
  assert.equal($('question').textContent,'Du fik '+expectedScore+' af '+route.length+' rigtige!');
- assert.equal(events.includes('finalwin'),expectedScore===route.length);assert.equal(art.at(-1),null);assert.deepEqual(Array.from(route,s=>s.roll),[4,5,5,1,3]);assert.equal(route[1].a[route[1].correct],'Ball, Bell, Boot og Bone');
+ assert.ok(events.indexOf('music:true')>events.lastIndexOf(home.at(-1)));assert.ok(events.indexOf('music:true')<build);assert.equal(events.includes('result:true'),expectedScore>=3);assert.equal(events.includes('result:false'),expectedScore<3);assert.ok(events.includes('candy:'+(expectedScore>=3)));assert.ok(events.includes('voice:'+(expectedScore>=3?'laughter':'wrong')));assert.equal(events.includes('finalwin'),expectedScore===route.length);assert.equal(art.at(-1),null);assert.deepEqual(Array.from(route,s=>s.roll),[4,5,5,1,3]);assert.equal(route[1].a[route[1].correct],'Ball, Bell, Boot og Bone');
 }
-(async()=>{for(let i=0;i<3;i++)await simulate(()=>i);await simulate(s=>s.correct);await simulate(s=>(s.correct+1)%3);console.log('PASS: all 15 answer options, perfect and zero-score games');})().catch(e=>{console.error(e);process.exitCode=1});
+(async()=>{for(let i=0;i<3;i++)await simulate(()=>i);for(let count=0;count<=5;count++)await simulate((s,i)=>i<count?s.correct:(s.correct+1)%3);console.log('PASS: all 15 answer options, all six final score thresholds');})().catch(e=>{console.error(e);process.exitCode=1});

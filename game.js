@@ -49,6 +49,7 @@
    pos=next;
   }
   phase='revealing';
+  A.stopVoice();A.finaleMusic(true);E.finaleFocus(pos,true);await E.wait(1150);E.finaleFocus(pos,false);
   $('status').textContent='Mea er tilbage på START!';
   rollButton.textContent='Gennemført!';
   $('counter').textContent=route.length+' af '+route.length+' spørgsmål besvaret';
@@ -60,30 +61,34 @@
   feedback.classList.remove('answerCorrect29','answerWrong29');
   feedback.textContent='';
   answers.replaceChildren();
-  modal.classList.add('victory');
+  modal.classList.add('victory','scoreSuspense36');
   modal.hidden=false;
-  A.scoreBuild();
-  await E.wait(1450);
+  A.scoreBuild(typeof window.matchMedia==='function'&&window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  await E.wait(2450);
   for(let points=0;points<=score;points++){
    result.textContent=points+' / '+route.length+' point';
+   E.scorePulse(points);
    if(points>0)A.scoreTick(points);
-   await E.wait(points===0?650:480);
+   await E.wait(points===score?1050:points===0?650:500);
   }
   result.textContent='Du fik '+score+' af '+route.length+' rigtige!';
-  $('theme').textContent=score===route.length?'🏆':'💗';
-  feedback.textContent=score===route.length?'Fantastisk! Alle svar var rigtige!':'Tak for spillet! ♥';
-  if(score===route.length){
+  const good=score>=3;
+  modal.classList.remove('scoreSuspense36');modal.classList.add(good?'scoreGood36':'scoreLow36');
+  $('theme').textContent=score===route.length?'🏆':good?'🎉':'💗';
+  feedback.textContent=score===route.length?'Fantastisk! Alle svar var rigtige!':good?'★ YEAH! Godt gået! ★':'Øv! Måske næste gang. ♥';
+  A.scoreResult(good);A.voice(good?'laughter':'wrong');
+  if(good){
    E.modalBurst('victory');
-   await E.victory(pos);
+   const celebration=score===route.length?E.victory(pos,true):E.crownCheer();
+   await Promise.all([celebration,E.candyFireworks(true)]);
   }else{
-   A.fanfare();
-   E.gesture(true);
-   await E.wait(1000);
-   E.stopGesture();
+   E.cheer('gentle');
+   await E.candyFireworks(false);
+   E.uncheer();
   }
-  const replay=document.createElement('button');replay.type='button';replay.textContent='Spil igen ✨';replay.onclick=restart;answers.append(replay);modal.classList.add('victory');modal.hidden=false;A.voice('thank you');phase='finished';setTimeout(()=>{if(phase==='finished')replay.focus({preventScroll:true})},600)
+  const replay=document.createElement('button');replay.type='button';replay.textContent='Spil igen ✨';replay.onclick=restart;answers.append(replay);modal.classList.add('victory');modal.hidden=false;phase='finished';setTimeout(()=>{if(phase==='finished')replay.focus({preventScroll:true})},600)
  }
- function restart(){if(phase!=='finished')return;stopIdle();A.stopVoice();A.click();modal.hidden=true;modal.classList.remove('victory','closing');turn=0;pos=0;score=0;started=false;E.reset();E.position(0,false);progress();phase='ready';$('status').textContent='Klar til en ny magisk omgang?';rollButton.textContent='Rul med Tha ternings';rollButton.disabled=false;rollButton.focus({preventScroll:true});scheduleIdle()}
+ function restart(){if(phase!=='finished')return;stopIdle();A.stopVoice();A.finaleMusic(false);A.click();modal.hidden=true;modal.classList.remove('victory','closing','scoreSuspense36','scoreGood36','scoreLow36');E.clearModalFx();turn=0;pos=0;score=0;started=false;E.reset();E.position(0,false);progress();phase='ready';$('status').textContent='Klar til en ny magisk omgang?';rollButton.textContent='Rul med Tha ternings';rollButton.disabled=false;rollButton.focus({preventScroll:true});scheduleIdle()}
  E.init();E.position(0,false);progress();if(!valid){phase='error';rollButton.disabled=true;$('status').textContent='Konfigurationen skal have fem gyldige spørgsmål og terningkast.'}else {phase='intro';rollButton.disabled=true;window.MeaIntro(()=>{phase='ready';rollButton.disabled=false;A.init();A.voice('hello');started=true;rollButton.focus({preventScroll:true});scheduleIdle()})}
  const gear=$('settingsToggle'),settings=$('settingsPanel'),settingsClose=$('settingsClose');
  function setSettings(open,restore=false){settings.hidden=!open;gear.setAttribute('aria-expanded',String(open));if(open)settingsClose.focus({preventScroll:true});else if(restore)gear.focus({preventScroll:true})}
