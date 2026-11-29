@@ -62,7 +62,7 @@ function drumHit(at=0,power=.6,bass=false){
 let recordedSnare=null,snareLoad=null;
 function loadRecordedSnare(){
  if(!ctx)return Promise.resolve();
- if(!snareLoad)snareLoad=fetch('./music/finale-snare.wav',{cache:'force-cache'}).then(r=>{if(!r.ok)throw Error('Snare asset unavailable');return r.arrayBuffer()}).then(b=>ctx.decodeAudioData(b)).then(b=>{recordedSnare=b}).catch(e=>{console.warn('Acoustic snare unavailable; using local fallback',e);snareLoad=null});
+ if(!snareLoad)snareLoad=fetch('./music/finale-snare.wav',{cache:'force-cache'}).then(r=>{if(!r.ok)throw Error('Snare asset unavailable');return r.arrayBuffer()}).then(b=>ctx.decodeAudioData(b)).catch(()=>fetch('./music/finale-snare.flac?v=4.7',{cache:'force-cache'}).then(r=>{if(!r.ok)throw Error('Recorded FLAC unavailable');return r.arrayBuffer()}).then(b=>ctx.decodeAudioData(b))).then(b=>{recordedSnare=b}).catch(e=>{console.warn('Acoustic snare unavailable; using local fallback',e);snareLoad=null});
  return snareLoad;
 }
 function acousticSnare(at,power,hand=0){

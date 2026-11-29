@@ -13,3 +13,6 @@ assert.ok(logo.includes(board.match(/data:image\/jpeg;base64,[A-Za-z0-9+/=]+/)[0
 assert.match(intro,/intro-logo\.svg\?v=4\.6/);
 assert.match(intro,/heroButterfly46/);
 console.log('PASS: dense crescendo snare rolls, six different score motifs, exact board logo source and butterfly configuration (static/mocked)');
+
+assert.match(code,/finale-snare\.flac\?v=4\.7/);
+assert.equal(fs.readFileSync('music/finale-snare.flac').subarray(0,4).toString(),'fLaC');

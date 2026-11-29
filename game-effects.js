@@ -19,7 +19,7 @@ const GameEffects=(()=>{
   resize();window.addEventListener('resize',resize);shadow=add('div','pawnShadow17');shadow.setAttribute('aria-hidden','true');modalFx=add('div','modalFx17',null,null,$('modal'));modalFx.setAttribute('aria-hidden','true');[blinkArt,waveArt].forEach(src=>{const p=new Image();p.src=src});
   const ambient=add('div','ambient16');ambient.setAttribute('aria-hidden','true');
   [[29,24],[72,26],[31,69],[71,65],[45,23],[57,70]].forEach(([x,y],i)=>{const p=add('i','',x*8.5,y*8.5,ambient);p.textContent=i%2?'·':'✧';p.style.animationDelay=(i*.91)+'s'});
-  prepareWalkArt();scheduleBlink(650);decorateQuestionFrame();
+  prepareWalkArt();loadPoseImages47();scheduleBlink(650);decorateQuestionFrame();
   // Preserve approved original sprite; do not substitute a procedural character.
  }
  function questionArt(stop){
@@ -208,41 +208,72 @@ const GameEffects=(()=>{
  let scoreStage=null,scoreSprite=null,scoreEmote=null,scoreBlinkTimer=null,scoreMoodName='wait',scoreCanvas=null,scoreRaf=0,scoreMotionStart=0;
  function endScoreStage(){
   clearTimeout(scoreBlinkTimer);scoreBlinkTimer=null;if(scoreRaf)cancelAnimationFrame(scoreRaf);scoreRaf=0;scoreCanvas=null;scoreStage?.remove();scoreStage=null;scoreSprite=null;scoreEmote=null;
-  board.classList.remove('finalStage41');const m=$('modal');m.classList.remove('finalStage41','moodWait41','moodRight41','moodWrong41','moodWin41','moodLoss41','finalResult41');$('question').classList.remove('finalResultPop41');
+  board.classList.remove('finalStage41');const m=$('modal');m.classList.remove('finalStage41','moodWait41','moodRight41','moodWrong41','moodWin41','moodLoss41','finalResult41','questionStage47');$('question').classList.remove('finalResultPop41');
  }
- // Animate small regions of the approved sprite; the feet and base are not deformed.
- function startScoreMotion(){
-  if(reduced||!scoreSprite||!walkFrames||typeof requestAnimationFrame!=='function')return;
-  const {frameData,w,h}=walkFrames;
-  const cv=add('canvas','scoreSprite41 scoreCanvas45',null,null,scoreStage);cv.width=w;cv.height=h;
-  cv.setAttribute('aria-hidden','true');const cx=cv.getContext('2d');if(!cx){cv.remove();return}
-  const out=cx.createImageData(w,h),weights=[];
-  const smooth=v=>Math.max(0,Math.min(1,v))**2*(3-2*Math.max(0,Math.min(1,v)));
-  const region=(x,y,mx,my,sx,sy)=>Math.exp(-2*((x-mx)/sx)**2-2*((y-my)/sy)**2);
-  for(let y=0;y<Math.floor(h*.70);y++)for(let x=0;x<w;x++){
-   const nx=x/w,ny=y/h,edge=smooth(nx/.10)*smooth((1-nx)/.10)*smooth((.70-ny)/.12);
-   const head=edge*region(nx,ny,.50,.23,.55,.34);
-   const hair=edge*(region(nx,ny,.18,.32,.20,.30)+region(nx,ny,.85,.29,.19,.27));
-   const arm=edge*region(nx,ny,.33,.50,.22,.24);
-   if(head+hair+arm>.012)weights.push([x,y,head,hair,arm]);
+ // Original 164 x 351 artwork: independently articulate the two extracted arms.
+ const armPose47=[
+  {pivot:[60,139],points:[[53,132],[65,137],[71,149],[67,166],[63,184],[61,198],[59,213],[54,222],[45,221],[39,216],[40,203],[36,199],[39,183],[44,159]],bg:[6,23],coat:[74,94],seam:56,angle:139},
+  {pivot:[118,139],points:[[114,132],[124,135],[133,145],[139,159],[141,171],[138,182],[132,190],[124,194],[117,184],[114,176],[119,166],[114,151]],bg:[145,163],coat:[95,112],seam:125,angle:-137}
+ ];
+ function poseAmount47(ms,duration=2350){
+  const smooth=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)};
+  return smooth(ms/470)*smooth((duration-ms)/600);
+ }
+ function drawMeaPose47(cx,original,blink,mood,p){
+  cx.clearRect(0,0,164,351);cx.drawImage(original,0,0,164,351);
+  if(p<=0)return;
+  const happy=mood==='right'||mood==='win',sad=mood==='wrong'||mood==='loss';
+  if(!happy&&!sad)return;
+  function clip(points){cx.beginPath();points.forEach(([x,y],i)=>i?cx.lineTo(x,y):cx.moveTo(x,y));cx.closePath();cx.clip()}
+  function strip(x0,x1,dx,dw){cx.drawImage(original,x0,132,x1-x0,94,dx,132,dw,94)}
+  // Retouch only the original arm silhouettes. Feet, base and the remaining coat stay in place.
+  for(let i=0;i<armPose47.length;i++){
+   const a=armPose47[i];cx.save();clip(a.points);
+   cx.globalAlpha=Math.min(1,p*5);
+   if(i===0){strip(...a.bg,35,a.seam-35);strip(...a.coat,a.seam,18)}
+   else{strip(...a.coat,112,a.seam-112);strip(...a.bg,a.seam,18)}
+   cx.restore();
   }
+  if(sad){
+   // A local face nod using the original closed-eye frame, with a gentle downturned mouth.
+   cx.save();cx.beginPath();cx.ellipse(91,86,42,35,0,0,Math.PI*2);cx.clip();
+   cx.globalAlpha=p;cx.translate(91,114);cx.rotate(.045*p);cx.translate(-91,-114+2*p);
+   cx.drawImage(blink||original,0,0,164,351);
+   cx.fillStyle='#f2b47e';cx.beginPath();cx.ellipse(104,99,10,5,0,0,Math.PI*2);cx.fill();
+   cx.strokeStyle='#9e4d31';cx.lineWidth=1.6;cx.lineCap='round';cx.beginPath();cx.moveTo(98,102);cx.quadraticCurveTo(105,95,112,101);cx.stroke();cx.restore();
+  }
+  for(let i=0;i<armPose47.length;i++){
+   const a=armPose47[i], [x,y]=a.pivot;cx.save();cx.translate(x,y);
+   cx.rotate((happy?a.angle:(i===0?-5:12))*p*Math.PI/180);
+   if(sad)cx.scale(1,1+(i===0?.035:.32)*p);
+   cx.translate(-x,-y);clip(a.points);cx.drawImage(original,0,0,164,351);cx.restore();
+  }
+ }
+ let poseImages47=null;
+ function loadPoseImages47(){
+  if(!poseImages47)poseImages47=Promise.all([openArt,blinkArt].map(src=>new Promise((ok,fail)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=fail;i.src=src}))).then(images=>{
+   // Normalize once: source art stays byte-for-byte unchanged in the repository.
+   return images.map(img=>{const cv=document.createElement('canvas');cv.width=164;cv.height=351;cv.getContext('2d').drawImage(img,0,0,164,351);return cv});
+  }).catch(e=>{console.warn('Mea pose artwork unavailable',e);return null});
+  return poseImages47;
+ }
+ async function startScoreMotion(){
+  const stage=scoreStage,sprite=scoreSprite;if(!stage||!sprite)return;
+  const images=await loadPoseImages47();if(!images||scoreStage!==stage)return;
+  const cv=add('canvas','scoreSprite41 scoreCanvas45 poseCanvas47',null,null,stage);cv.width=164;cv.height=351;cv.setAttribute('aria-hidden','true');
+  const cx=cv.getContext('2d');if(!cx){cv.remove();return}
   scoreCanvas=cv;let last=-Infinity;
   function frame(now){
-   if(!scoreStage||scoreCanvas!==cv)return;
-   if(now-last<42){scoreRaf=requestAnimationFrame(frame);return}last=now;
-   const t=(now-scoreMotionStart)/1000,joy=scoreMoodName==='right'||scoreMoodName==='win',sad=scoreMoodName==='wrong'||scoreMoodName==='loss';
-   const sway=Math.sin(t*(joy?8:3)),breath=Math.sin(t*2.6),nod=sad?Math.sin(t*3.5)*.65+.35:Math.sin(t*4);
-   const src=frameData[scoreSprite.src===blinkArt?1:0].data,dst=out.data;dst.set(src);
-   for(const [x,y,head,hair,arm] of weights){
-    const dx=(head*sway*(joy?2.6:1.5)+hair*Math.sin(t*5-1.1)*2+arm*sway*(joy?4:1.1))*w/164;
-    const dy=(head*nod*(sad?2.8:1.4)+hair*breath*1.6+arm*breath*(joy?5:1.2))*h/351;
-    const sx=Math.max(0,Math.min(w-1,x-dx)),sy=Math.max(0,Math.min(h-1,y-dy)),x0=Math.floor(sx),y0=Math.floor(sy),x1=Math.min(w-1,x0+1),y1=Math.min(h-1,y0+1),u=sx-x0,v=sy-y0;
-    const i=(y*w+x)*4,p=(y0*w+x0)*4,q=(y0*w+x1)*4,r=(y1*w+x0)*4,z=(y1*w+x1)*4;
-    for(let k=0;k<4;k++)dst[i+k]=(src[p+k]*(1-u)+src[q+k]*u)*(1-v)+(src[r+k]*(1-u)+src[z+k]*u)*v;
+   if(scoreStage!==stage||scoreCanvas!==cv)return;
+   if(now-last>=32){
+    last=now;const mood=scoreMoodName,reacting=mood!=='wait';
+    const p=reacting?(reduced?1:poseAmount47(now-scoreMotionStart)):0;
+    if(p>0){drawMeaPose47(cx,images[0],images[1],mood,p);sprite.classList.add('scoreMotionSource45');cv.classList.add('poseVisible47')}
+    else{sprite.classList.remove('scoreMotionSource45');cv.classList.remove('poseVisible47')}
    }
-   cx.putImageData(out,0,0);scoreSprite.classList.add('scoreMotionSource45');scoreRaf=requestAnimationFrame(frame);
+   scoreRaf=requestAnimationFrame(frame);
   }
-  scoreMotionStart=performance.now();scoreRaf=requestAnimationFrame(frame);
+  scoreRaf=requestAnimationFrame(frame);
  }
  function enableScoreClick(handler){
   if(!scoreStage)return;
@@ -258,8 +289,8 @@ const GameEffects=(()=>{
    scoreSprite.src=blinkArt;scoreBlinkTimer=setTimeout(()=>{if(scoreSprite){scoreSprite.src=openArt;stageBlink()}},150);
   },2200+Math.random()*1600);
  }
- function startScoreStage(){
-  endScoreStage();const m=$('modal');m.classList.add('finalStage41');board.classList.add('finalStage41');
+ function startScoreStage(question=false){
+  endScoreStage();const m=$('modal');m.classList.add('finalStage41');if(question)m.classList.add('questionStage47');board.classList.add('finalStage41');
   scoreStage=add('div','scoreMea41',null,null,m);scoreStage.setAttribute('aria-hidden','true');
   const halo=add('div','scoreHalo41',null,null,scoreStage);
   scoreSprite=add('img','scoreSprite41',null,null,scoreStage);scoreSprite.alt='';scoreSprite.src=openArt;
@@ -278,6 +309,9 @@ const GameEffects=(()=>{
   if(scoreEmote){scoreEmote.textContent={wait:'',right:'✦',wrong:'💧',win:'★',loss:'💧'}[mood];fresh(scoreEmote,'emotePop43')}
   fresh(scoreStage,'react41');if(mood!=='wrong'&&mood!=='loss')stageBlink();
  }
+ function startQuestionStage(){startScoreStage(true)}
+ function questionReaction(ok){scoreMood(ok?'right':'wrong')}
+ function endQuestionStage(){endScoreStage()}
  function finalScoreReveal(){
   $('modal').classList.add('finalResult41');$('question').classList.remove('scorePop36');fresh($('question'),'finalResultPop41');
  }
@@ -293,5 +327,5 @@ const GameEffects=(()=>{
   }await wait(850)
  }
  async function victory(pos,quiet=false){const [x,y]=xy[pos];board.style.setProperty('--camera-x',x/8.5+'%');board.style.setProperty('--camera-y',y/8.5+'%');board.classList.add('camera16');$('glow').classList.add('on','landing');banner('HURRA!');confetti();fresh(pawn,'victory16');if(!quiet){GameAudio.fanfare();GameAudio.voice('laughter')}for(let i=0;i<5;i++){burst(i%2?x:130+Math.random()*590,i%2?y:140+Math.random()*480,['★','💗','✦','🎉'],27);await wait(440)}pawn.classList.remove('victory16');gesture(true);await wait(1650);stopGesture();board.classList.remove('camera16');await wait(350);confetti()}
- return {init,reset,position,roll,hop,landing,questionArt,burst,cheer,uncheer,gesture,stopGesture,bubble,confetti,victory,wait,finalTransform,modalBurst,clearModalFx,correctCelebration,finaleFocus,scorePulse,startScoreStage,endScoreStage,enableScoreClick,scoreMood,finalScoreReveal,crownCheer,candyFireworks};
+ return {init,reset,position,roll,hop,landing,questionArt,burst,cheer,uncheer,gesture,stopGesture,bubble,confetti,victory,wait,finalTransform,modalBurst,clearModalFx,correctCelebration,finaleFocus,scorePulse,startScoreStage,endScoreStage,startQuestionStage,questionReaction,endQuestionStage,enableScoreClick,scoreMood,finalScoreReveal,crownCheer,candyFireworks};
 })();

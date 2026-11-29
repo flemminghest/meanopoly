@@ -485,3 +485,20 @@
 .heroIntro26.introReady .heroButterfly46.depart{opacity:0;animation:none}
 @media(max-width:650px){.heroIntro26 .heroSign.heroBoardLogo46{width:88vw;padding-left:clamp(60px,23vw,145px);padding-right:8px}}
 @media(prefers-reduced-motion:reduce){.heroButterfly46,.butterWing46{animation:none!important}.heroButterfly46.land{opacity:1}}
+
+/* 4.7: independent sprite arm articulation, with a fixed base and visible question stage. */
+.scoreCanvas45.poseCanvas47{display:none;animation:none!important;transform:none!important}
+.scoreCanvas45.poseCanvas47.poseVisible47{display:block}
+.modal.finalStage41 .scoreSprite41{animation:none!important;transform:none!important}
+.board .modal.questionStage47{grid-template-columns:minmax(0,25%) minmax(0,69%);gap:2%;padding:2.5%;background:#40283b99}
+.board .modal.questionStage47 .panel{width:100%;max-width:none;max-height:96%;padding:clamp(9px,2vmin,22px) clamp(12px,3vmin,30px);overflow:visible}
+.modal.questionStage47 .scoreMea41{z-index:5}
+.modal.questionStage47 .scoreSprite41{width:95%;max-height:82%}
+.modal.questionStage47 .panel #question{font-size:clamp(13px,2.4vmin,23px);line-height:1.2}
+.modal.questionStage47 .panel #feedback{font-size:clamp(10px,1.7vmin,16px);min-height:1.4em}
+.modal.questionStage47 .panel .answers button{font-size:clamp(11px,2vmin,17px);overflow-wrap:anywhere}
+.modal.questionStage47 .panel #heading{font-size:clamp(17px,3.6vmin,36px)}
+.modal.questionStage47 .panel .stars{font-size:clamp(11px,2vmin,21px)}
+.modal.questionStage47 .panel #theme{font-size:clamp(13px,2.3vmin,23px)!important}
+.modal.questionStage47 .correctPartyTitle{left:63%;width:70%;font-size:clamp(18px,4vmin,46px)}
+@media(max-width:540px),(max-height:600px){.board .modal.questionStage47 .panel{padding:5px 9px 7px;border-width:5px}.modal.questionStage47 .panel #question{margin:3px 0;font-size:clamp(10px,2.5vmin,15px)}.modal.questionStage47 .panel .answers{gap:4px}.modal.questionStage47 .panel .answers button{min-height:24px;padding:3px 5px 3px 19px;font-size:clamp(9px,2.1vmin,13px)}.modal.questionStage47 .panel .answers button:after{left:4px;font-size:10px}.modal.questionStage47 .panel #heading{padding:2px 6px;margin-bottom:2px}.modal.questionStage47 .nuggetQuestionArt{margin:2px 0;gap:4px}.modal.questionStage47 .nuggetPreview{width:clamp(16px,4.5vmin,30px)}}

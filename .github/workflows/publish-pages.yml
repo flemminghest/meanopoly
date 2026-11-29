@@ -29,6 +29,7 @@ jobs:
           node tests/nuggets.test.cjs
           node tests/voices.test.cjs
           node tests/finale-audio.test.cjs
+          node tests/poses.test.cjs
           node --check game-effects.js
           node --check game-intro.js
           node --check game-audio.js
@@ -36,26 +37,29 @@ jobs:
           ! grep -q 'class="heroBoard"' game-intro.js
           grep -q 'heroThumb' game-intro.js
           grep -q 'heroWink' game-intro.js
+      - name: Install FFmpeg
+        run: |
+          if ! command -v ffmpeg >/dev/null || ! command -v ffprobe >/dev/null; then
+            sudo apt-get update
+            sudo apt-get install -y ffmpeg
+          fi
       - name: Prepare licensed acoustic snare
         run: |
-          if [ ! -s music/finale-snare.wav ]; then
-            curl --fail --location --retry 3 'https://raw.githubusercontent.com/sfzinstruments/virtuosity_drums/9f04cf9a734527edfbb0a4eee1f674e45bbf71bc/Samples/mid/snare/mid_snare_center_vl30.flac' -o /tmp/meanopoly-snare.flac
-            echo '3b26473469dfdbf7de685ede8eaea791fa28d6bccb745ad72d40e20f62913e5e  /tmp/meanopoly-snare.flac' | sha256sum -c -
-            ffmpeg -v error -y -i /tmp/meanopoly-snare.flac -t 0.45 -ac 1 -ar 22050 -c:a pcm_s16le music/finale-snare.wav
-          fi
+          test -s music/finale-snare.flac
+          echo '3b26473469dfdbf7de685ede8eaea791fa28d6bccb745ad72d40e20f62913e5e  music/finale-snare.flac' | sha256sum -c -
+          ffmpeg -v error -y -i music/finale-snare.flac -t 0.45 -ac 1 -ar 22050 -c:a pcm_s16le music/finale-snare.wav
           test -s music/finale-snare.wav
           ffprobe -v error -show_entries stream=codec_name,sample_rate -of default=nw=1 music/finale-snare.wav
           echo 'Recorded acoustic snare ready (CC0)'
-          base64 -w 400 music/finale-snare.wav | sed 's/^/SNARE_ASSET46:/'
       - name: Verify release entry file
         run: |
           test -s spil-31.html
           cmp index.html spil-31.html
-          grep -Fq 'game.js?v=4.6' spil-31.html
+          grep -Fq 'game.js?v=4.7' spil-31.html
           grep -Fq 'game-config.js?v=3.8' spil-31.html
-          grep -Fq 'game-effects.js?v=4.5' spil-31.html
-          grep -Fq 'game-v16.css?v=4.6' spil-31.html
-          grep -Fq 'game-audio.js?v=4.6' spil-31.html
+          grep -Fq 'game-effects.js?v=4.7' spil-31.html
+          grep -Fq 'game-v16.css?v=4.7' spil-31.html
+          grep -Fq 'game-audio.js?v=4.7' spil-31.html
           grep -Fq 'game-intro.js?v=4.6' spil-31.html
           grep -Fq 'data-finale-score=' game-intro.js
       - uses: actions/configure-pages@v5

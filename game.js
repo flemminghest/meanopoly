@@ -42,14 +42,14 @@
  function openQuestion(stop){
   phase='question';modal.classList.remove('closing','victory');$('counter').textContent='';$('counter').hidden=true;$('heading').textContent='Spørg Mea';$('theme').textContent=(stop.icon||'✦')+' '+stop.name;$('question').textContent=stop.q;E.questionArt(stop);$('feedback').textContent='';$('feedback').classList.remove('answerCorrect29','answerWrong29');answers.replaceChildren();
   stop.a.forEach((answer,i)=>{const b=document.createElement('button');b.type='button';b.textContent=answer;b.onclick=()=>choose(stop,i,b);answers.append(b)});
-  E.clearModalFx();modal.hidden=false;A.questionTheme();E.modalBurst('open');setTimeout(()=>{if(phase==='question')A.voice('hey')},900);
+  E.clearModalFx();E.startQuestionStage();modal.hidden=false;A.questionTheme();E.modalBurst('open');setTimeout(()=>{if(phase==='question')A.voice('hey')},900);
   setTimeout(()=>{if(phase==='question')answers.firstElementChild?.focus({preventScroll:true})},650);scheduleIdle()
  }
  async function choose(stop,index,button){
   if(phase!=='question')return;phase='answering';stopIdle();
   try{
-   const correct=index===stop.correct;answerHistory.push(correct);if(correct)score++;[...answers.children].forEach(b=>b.disabled=true);button.classList.add('chosen',correct?'correct':'incorrect');A.click();A.answer(correct);A.answerVoice(correct);E.cheer(correct?'cheer':'gentle');const feedback=$('feedback');feedback.classList.add(correct?'answerCorrect29':'answerWrong29');feedback.textContent=correct?'★ Rigtigt! ★':'Ikke helt rigtigt. Det rigtige svar er: '+stop.a[stop.correct];if(correct)E.modalBurst('answer',button);
-   if(correct){await E.correctCelebration(pos,button)}else await E.wait(2700);E.uncheer();modal.classList.add('closing');A.close();await E.wait(350);modal.hidden=true;E.clearModalFx();modal.classList.remove('closing');turn++;progress();$('glow').classList.remove('on','landing');
+   const correct=index===stop.correct;answerHistory.push(correct);if(correct)score++;[...answers.children].forEach(b=>b.disabled=true);button.classList.add('chosen',correct?'correct':'incorrect');A.click();A.answer(correct);A.answerVoice(correct);E.questionReaction(correct);const feedback=$('feedback');feedback.classList.add(correct?'answerCorrect29':'answerWrong29');feedback.textContent=correct?'★ Rigtigt! ★':'Ikke helt rigtigt. Det rigtige svar er: '+stop.a[stop.correct];if(correct)E.modalBurst('answer',button);
+   if(correct){await E.correctCelebration(pos,button)}else await E.wait(2700);E.uncheer();modal.classList.add('closing');A.close();await E.wait(350);modal.hidden=true;E.endQuestionStage();E.clearModalFx();modal.classList.remove('closing');turn++;progress();$('glow').classList.remove('on','landing');
    if(turn===route.length){await finale();return}
    phase='ready';enableMea(true);$('status').textContent='Klar til næste stop?';rollButton.textContent='Rul med Tha ternings';rollButton.disabled=false;rollButton.focus({preventScroll:true});scheduleIdle();
   }catch(e){fail(e)}

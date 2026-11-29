@@ -1,0 +1,11 @@
+'use strict';
+const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
+const s=fs.readFileSync('game-effects.js','utf8');
+const a=s.indexOf(' const armPose47='),b=s.indexOf(' let poseImages47=',a);
+const ctx=vm.createContext({Math});vm.runInContext(s.slice(a,b)+'\nthis.amount=poseAmount47;this.draw=drawMeaPose47;',ctx);
+assert.equal(ctx.amount(0),0);assert.equal(ctx.amount(800),1);assert.equal(ctx.amount(2350),0);
+const rotations=[],scales=[],calls=[];const cx=new Proxy({rotate:x=>rotations.push(x),scale:(x,y)=>scales.push([x,y]),drawImage:(...args)=>calls.push(args)},{get:(t,k)=>t[k]||(()=>{})});
+ctx.draw(cx,{},{} ,'right',1);assert.equal(rotations.length,2);assert.ok(rotations[0]>2&&rotations[1]<-2);assert.equal(calls[0][2],0);
+rotations.length=0;ctx.draw(cx,{},{} ,'wrong',1);assert.equal(rotations.length,3);assert.ok(scales[1][1]>1.2);
+rotations.length=0;ctx.draw(cx,{},{} ,'right',0);assert.equal(rotations.length,0);
+console.log('PASS: both arm pivots, sad local face/arm movement, eased return to neutral (mock canvas)');
