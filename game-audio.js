@@ -60,9 +60,13 @@ function drumHit(at=0,power=.6,bass=false){
 }
 function scoreBuild(short=false){
  if(short){drumHit(0,.65,true);return}
- let at=0,i=0;while(at<2.35){const p=at/2.35;drumHit(at,.35+p*.55,i++%4===0);at+=.19-.115*p}
+ let at=0,i=0;while(at<3.6){const p=at/3.6;drumHit(at,.35+p*.55,i++%4===0);at+=.24-.16*p}
 }
-function scoreTick(points){drumHit(0,.8,true);bell(440*2**(points/6),.32,.065,.06)}
+function scorePrelude(){[0,.68,1.32,1.92,2.48,3.0,3.45].forEach((at,i)=>{drumHit(at,.45+i*.05,true);tone(73+i*5,.35,.035,at,'triangle')})}
+function scoreAnticipation(i){[0,.38,.76,1.1].forEach((at,j)=>drumHit(at,.4+j*.1,j===0||j===3));bell(392*2**(i/12),.38,.028,.12)}
+function scoreMiss(i){drumHit(0,.55,true);bell(330-i*9,.3,.055,.08);bell(247,.4,.035,.24)}
+function scoreLastDrum(){let at=0,i=0;while(at<2.2){drumHit(at,.45+at*.16,i++%3===0);at+=.18-at*.045}drumHit(2.35,.9,true)}
+function scoreTick(points){drumHit(0,.8,true);const f=440*2**(points/6);[1,1.25,1.5,2].forEach((m,i)=>bell(f*m,.4,.055-i*.009,.06+i*.1))}
 function scoreResult(ok){
  drumHit(0,.9,true);
  if(ok){noise(.45,.065,4600,0,'highpass',1500);fanfare()}
@@ -135,5 +139,5 @@ function unlockAudio(){if(gameStarted&&ctx&&ctx.state!=='running')ctx.resume().c
 document.addEventListener('pointerdown',unlockAudio,{passive:true});
 document.addEventListener('keydown',unlockAudio);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)unlockAudio()});
-return {init,voice,stopVoice,toggleMusic,toggleSfx,replaceMusic,click,pass,diceRattle,diceResult,hopSound,hopImpact,footstep,land,nugFall,nugLand,nugPoof,questionSound,questionTheme,answer,close,fanfare,bell,scoreBuild,scoreTick,finaleMusic,scoreResult,candyFirework};
+return {init,voice,stopVoice,toggleMusic,toggleSfx,replaceMusic,click,pass,diceRattle,diceResult,hopSound,hopImpact,footstep,land,nugFall,nugLand,nugPoof,questionSound,questionTheme,answer,close,fanfare,bell,scoreBuild,scoreTick,scorePrelude,scoreAnticipation,scoreMiss,scoreLastDrum,finaleMusic,scoreResult,candyFirework};
 })();

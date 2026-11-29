@@ -373,3 +373,15 @@
 .candyFirework36{position:absolute;pointer-events:none;opacity:0;font-size:clamp(18px,3vw,32px);text-shadow:0 0 9px #fff2b0;animation:candyFirework36 1.4s cubic-bezier(.12,.68,.25,1) both}
 @keyframes candyFirework36{0%{opacity:0;transform:translate(-50%,-50%) scale(.15)}12%{opacity:1}40%{transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) rotate(var(--spin)) scale(1.05);opacity:1}100%{transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy) + 65px)) rotate(var(--spin)) scale(.45);opacity:0}}
 @media(prefers-reduced-motion:reduce){.modal.victory.scoreSuspense36 .panel,.modal.victory #question.scorePop36,.candyFirework36{animation-duration:.15s!important;animation-iteration-count:1!important}}
+
+/* Five individual answer reveals; not a question counter. */
+.panel #counter[hidden]{display:none!important}
+.modal.victory #answers:has(.finalScoreMarks39){display:flex;flex-direction:column;align-items:center;gap:12px}
+.finalScoreMarks39{display:flex;justify-content:center;gap:clamp(5px,1.8vw,14px);margin:8px 0 4px;width:100%}
+.finalScoreMark39{display:grid;place-items:center;width:clamp(32px,8vmin,62px);aspect-ratio:1;border-radius:22%;font-size:clamp(19px,4vmin,34px);font-weight:900;color:#9d725a;background:linear-gradient(#fff5dd,#f2d2a6);border:2px solid #fff5ce;box-shadow:0 3px 0 #c49069,0 4px 9px #ad704936;transition:background .25s,color .25s}
+.finalScoreMark39.anticipating39{animation:revealHeartbeat39 .52s ease-in-out infinite alternate;background:#ffe6a1;color:#a15c23;box-shadow:0 0 18px #ffc24d,0 3px 0 #c49069}
+.finalScoreMark39.right39{background:linear-gradient(#ffed9b,#f5b848);color:#704218;border-color:#fff7ce;box-shadow:0 0 18px #ffc646,0 3px 0 #c49069;animation:revealPop39 .55s cubic-bezier(.18,1.5,.3,1) both}
+.finalScoreMark39.wrong39{background:linear-gradient(#f7e3ed,#dcb8cc);color:#79556e;border-color:#fff1f8;box-shadow:0 3px 0 #bb92ab;animation:revealPop39 .4s ease-out both}
+@keyframes revealHeartbeat39{from{transform:scale(1)}to{transform:scale(1.13)}}
+@keyframes revealPop39{from{transform:scale(.7)}65%{transform:scale(1.17)}to{transform:scale(1)}}
+@media(prefers-reduced-motion:reduce){.finalScoreMark39{animation:none!important}}

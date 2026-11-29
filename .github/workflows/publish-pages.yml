@@ -38,10 +38,11 @@ jobs:
         run: |
           test -s spil-31.html
           cmp index.html spil-31.html
-          grep -Fq 'game.js?v=3.9' spil-31.html
+          grep -Fq 'game.js?v=4.0' spil-31.html
           grep -Fq 'game-config.js?v=3.8' spil-31.html
           grep -Fq 'game-effects.js?v=3.9' spil-31.html
-          grep -Fq 'game-v16.css?v=3.9' spil-31.html
+          grep -Fq 'game-v16.css?v=4.0' spil-31.html
+          grep -Fq 'game-audio.js?v=4.0' spil-31.html
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
