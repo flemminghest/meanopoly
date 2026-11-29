@@ -24,7 +24,7 @@ const GameEffects=(()=>{
  }
  function questionArt(stop){
   let row=$('nuggetQuestionArt');
-  if(!row){row=document.createElement('div');row.id='nuggetQuestionArt';row.className='nuggetQuestionArt';row.setAttribute('role','img');row.setAttribute('aria-label','Fire enkle gyldne nuggets.');$('question').after(row);for(let i=0;i<4;i++){const item=document.createElement('span');item.className='nuggetPreview';row.append(item)}}
+  if(!row){row=document.createElement('div');row.id='nuggetQuestionArt';row.className='nuggetQuestionArt';row.setAttribute('role','img');row.setAttribute('aria-label','Fire enkle gyldne nuggets i forskellige former.');$('question').after(row);for(let i=0;i<4;i++){const item=document.createElement('span');item.className='nuggetPreview nugShape'+i;row.append(item)}}
   row.hidden=stop?.illustration!=='nuggets';
  }
  function decorateQuestionFrame(){
@@ -164,7 +164,7 @@ const GameEffects=(()=>{
  }
  async function nuggets(){
   banner('NUGGETREGN!');GameAudio.questionSound();
-  const jobs=Array.from({length:reduced?12:34},(_,i)=>(async()=>{await wait(i*67+Math.random()*35);const x=75+Math.random()*700,y=100+Math.random()*650,fall=660+Math.random()*280,e=add('div','nug',x,y);e.style.setProperty('--fall',fall+'ms');e.style.setProperty('--rot',(-165+Math.random()*330)+'deg');e.style.setProperty('--size',(4.7+Math.random()*4.1)+'%');GameAudio.nugFall();await wait(fall);e.classList.add('rest');GameAudio.nugLand(i);burst(x,y,['✦','·'],3);await wait(760+Math.random()*720);e.classList.remove('rest');e.classList.add('vanish');GameAudio.nugPoof();burst(x,y,['✦','·','✨'],7);
+  const jobs=Array.from({length:reduced?12:34},(_,i)=>(async()=>{await wait(i*67+Math.random()*35);const x=75+Math.random()*700,y=100+Math.random()*650,fall=660+Math.random()*280,e=add('div','nug nugShape'+(i%4),x,y);e.style.setProperty('--fall',fall+'ms');e.style.setProperty('--rot',(-165+Math.random()*330)+'deg');e.style.setProperty('--size',(4.7+Math.random()*4.1)+'%');GameAudio.nugFall();await wait(fall);e.classList.add('rest');GameAudio.nugLand(i);burst(x,y,['✦','·'],3);await wait(760+Math.random()*720);e.classList.remove('rest');e.classList.add('vanish');GameAudio.nugPoof();burst(x,y,['✦','·','✨'],7);
   for(let k=0;k<(reduced?1:3);k++){const p=add('span','steam',x+(Math.random()-.5)*32,y+(Math.random()-.5)*24);p.style.setProperty('--puff',(4+Math.random()*5)+'%');p.style.setProperty('--px',(-38+Math.random()*76)+'px');p.style.animationDelay=k*50+'ms';remove(p,1050)}await wait(760);e.remove()})());await Promise.all(jobs);await wait(350)
  }
  async function landing(pos,stop){

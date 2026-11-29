@@ -4,18 +4,18 @@ const config=fs.readFileSync('game-config.js','utf8'),game=fs.readFileSync('game
 function node(){const classes=new Set();return {children:[],hidden:false,disabled:false,textContent:'',classList:{add(...a){a.forEach(x=>classes.add(x))},remove(...a){a.forEach(x=>classes.delete(x))},contains(x){return classes.has(x)}},append(n){this.children.push(n)},replaceChildren(){this.children=[]},get firstElementChild(){return this.children[0]},setAttribute(){},focus(){},addEventListener(){}}}
 async function simulate(select){
  const nodes=new Map(),$=id=>{if(!nodes.has(id))nodes.set(id,node());return nodes.get(id)};
- const events=[],noop=()=>{},asyncNoop=async()=>{};const art=[];const scoreFrames=[];
- const E=new Proxy({hop:async(from,to)=>events.push('hop:'+from+'>'+to),
+ const events=[],landings=[],rolls=[],positions=[],noop=()=>{},asyncNoop=async()=>{};const art=[];const scoreFrames=[];
+ const E=new Proxy({position:p=>positions.push(p),roll:async n=>rolls.push(n),landing:async(p,s)=>landings.push([p,s.name]),hop:async(from,to)=>events.push('hop:'+from+'>'+to),
   wait:async()=>{const value=$('question').textContent;if(/^[0-5] \/ 5 point$/.test(value))scoreFrames.push(value)},
   questionArt:s=>art.push(s?.illustration||null),correctCelebration:async()=>events.push('win'),victory:async()=>events.push('finalwin'),modalBurst:kind=>events.push('burst:'+kind),candyFireworks:async good=>events.push('candy:'+good)}, {get:(t,p)=>t[p]||asyncNoop});
  const A=new Proxy({answer:ok=>events.push('answer:'+ok),scoreBuild:()=>events.push('build'),scoreTick:points=>events.push('tick:'+points),finaleMusic:q=>events.push('music:'+q),scoreResult:ok=>events.push('result:'+ok),voice:g=>events.push('voice:'+g)}, {get:(t,p)=>t[p]||noop});
- const ctx=vm.createContext({$,GameEffects:E,GameAudio:A,document:{hidden:false,createElement:node,addEventListener:noop},window:{MeaIntro:cb=>cb()},setTimeout:()=>0,clearTimeout:noop,console});
+ let startIntro;const listeners={};const doc={hidden:false,fullscreenEnabled:true,fullscreenElement:null,createElement:node,addEventListener:(name,fn)=>{listeners[name]=fn}};doc.documentElement={requestFullscreen:async()=>{doc.fullscreenElement=doc.documentElement;listeners.fullscreenchange()}};doc.exitFullscreen=async()=>{doc.fullscreenElement=null;listeners.fullscreenchange()};const ctx=vm.createContext({$,GameEffects:E,GameAudio:A,document:doc,window:{MeaIntro:cb=>{startIntro=cb}},setTimeout:()=>0,clearTimeout:noop,console});
  vm.runInContext(config+'\nthis.routeForTest=stops;',ctx);vm.runInContext(game,ctx);
- const route=ctx.routeForTest;let expectedScore=0;
+ const route=ctx.routeForTest;let expectedScore=0;assert.equal($('roll').disabled,true);await $('roll').onclick();assert.equal(rolls.length,0);await $('introFull').onclick();assert.ok(doc.fullscreenElement);await $('full').onclick();assert.equal(doc.fullscreenElement,null);startIntro();assert.equal($('roll').disabled,false);
  for(let i=0;i<route.length;i++){
   const stop=route[i],choice=select(stop,i),correct=choice===stop.correct;expectedScore+=Number(correct);
-  await $('roll').onclick();assert.equal($('question').textContent,stop.q);assert.equal(art.at(-1),stop.illustration||null);
-  const btn=$('answers').children[choice];events.length=0;const pending=btn.onclick();
+  await $('roll').onclick();assert.equal($('question').textContent,stop.q);assert.equal(art.at(-1),stop.illustration||null);assert.deepEqual($('answers').children.map(b=>b.textContent),Array.from(stop.a,(a,j)=>(j+1)+'. '+a));assert.equal($('heading').textContent,'Spørg Mea');
+  const btn=$('answers').children[choice];events.length=0;const pending=btn.onclick();await btn.onclick();
   assert.equal(btn.classList.contains('correct'),correct);assert.equal(btn.classList.contains('incorrect'),!correct);
   assert.equal($('feedback').textContent,correct?'★ Rigtigt! ★':'Ikke helt rigtigt. Det rigtige svar er: '+stop.a[stop.correct]);
   await pending;assert.equal(events.includes('answer:true'),correct);assert.equal(events.includes('answer:false'),!correct);assert.equal(events.includes('win'),correct);assert.equal(events.includes('burst:answer'),correct);
@@ -29,6 +29,13 @@ async function simulate(select){
  assert.deepEqual(scoreFrames,Array.from({length:expectedScore+1},(_,i)=>i+' / 5 point'));
  assert.deepEqual(events.filter(event=>event.startsWith('tick:')),Array.from({length:expectedScore},(_,i)=>'tick:'+(i+1)));
  assert.equal($('question').textContent,'Du fik '+expectedScore+' af '+route.length+' rigtige!');
- assert.ok(events.indexOf('music:true')>events.lastIndexOf(home.at(-1)));assert.ok(events.indexOf('music:true')<build);assert.equal(events.includes('result:true'),expectedScore>=3);assert.equal(events.includes('result:false'),expectedScore<3);assert.ok(events.includes('candy:'+(expectedScore>=3)));assert.ok(events.includes('voice:'+(expectedScore>=3?'laughter':'wrong')));assert.equal(events.includes('finalwin'),expectedScore===route.length);assert.equal(art.at(-1),null);assert.deepEqual(Array.from(route,s=>s.roll),[4,5,5,1,3]);assert.equal(route[1].a[route[1].correct],'Ball, Bell, Boot og Bone');assert.equal(route[0].name,'Koloniarn');assert.equal(route[0].q,'Hvad er vores postnummer');assert.equal(JSON.stringify(route[0].a),JSON.stringify(['2970','2980','2960']));assert.equal(route[0].correct,0);assert.equal(route[4].q,'Du elsker Mensa (meta som du kalder det 🤦)\n\nHvad har jeg fået på min seneste IQ-test?');assert.equal(JSON.stringify(route[4].a),JSON.stringify(['95','132','112']));assert.equal(route[4].correct,2);
+ assert.ok(events.indexOf('music:true')>events.lastIndexOf(home.at(-1)));assert.ok(events.indexOf('music:true')<build);assert.equal(events.includes('result:true'),expectedScore>=3);assert.equal(events.includes('result:false'),expectedScore<3);assert.ok(events.includes('candy:'+(expectedScore>=3)));assert.ok(events.includes('voice:'+(expectedScore>=3?'laughter':'wrong')));assert.equal(events.includes('finalwin'),expectedScore===route.length);assert.equal(art.at(-1),null);assert.deepEqual(rolls,[4,5,1,5,3]);assert.deepEqual(landings,[[4,'Koloniarn'],[9,'Få McNuggets'],[10,'Katte'],[15,'Gamle dage'],[18,'Faren']]);assert.deepEqual(home,['hop:18>19','hop:19>20','hop:20>21','hop:21>22','hop:22>23','hop:23>0']);
+ assert.equal(JSON.stringify(Array.from(route,s=>[s.name,s.roll,s.q,s.a,s.correct])),JSON.stringify([
+ ['Koloniarn',4,'Hvad er vores postnummer',['2970','2980','2960'],0],
+ ['Få McNuggets',5,'Hvad hedder de fire former på Chicken McNuggets?',['Heart, Star, Moon og Circle','Ball, Bell, Boot og Bone','Square, Flower, Ring og Triangle'],1],
+ ['Katte',1,'Hvor mange tænder har en voksen kat normalt?',['18','42','30'],2],
+ ['Gamle dage',5,'Hvad hed du før:',['Lortesvin 🙄','Flæskedyret 🐥','Læskedyr 🙌'],1],
+ ['Faren',3,'Du elsker Mensa (meta som du kalder det 🤦)\n\nHvad har jeg fået på min seneste IQ-test?',['95','132','112'],2]
+ ]));assert.equal(route[1].illustration,'nuggets');$('answers').children[0].onclick();assert.equal(positions.at(-1),0);assert.equal($('roll').textContent,'Rul med Tha ternings');assert.equal($('roll').disabled,false);assert.equal($('modal').hidden,true);
 }
-(async()=>{for(let i=0;i<3;i++)await simulate(()=>i);for(let count=0;count<=5;count++)await simulate((s,i)=>i<count?s.correct:(s.correct+1)%3);console.log('PASS: all 15 answer options, all six final score thresholds');})().catch(e=>{console.error(e);process.exitCode=1});
+(async()=>{for(let i=0;i<3;i++)await simulate(()=>i);for(let count=0;count<=5;count++)await simulate((s,i)=>i<count?s.correct:(s.correct+1)%3);console.log('PASS: all 15 numeric answers, five landings, return to START, six score thresholds, restart, intro gate and fullscreen controls (mocked)');})().catch(e=>{console.error(e);process.exitCode=1});
