@@ -46,7 +46,12 @@
  }
  function restart(){if(phase!=='finished')return;stopIdle();A.stopVoice();A.click();modal.hidden=true;modal.classList.remove('victory','closing');turn=0;pos=0;score=0;started=false;E.reset();E.position(0,false);progress();phase='ready';$('status').textContent='Klar til en ny magisk omgang?';rollButton.textContent='Rul med Tha ternings';rollButton.disabled=false;rollButton.focus({preventScroll:true});scheduleIdle()}
  E.init();E.position(0,false);progress();if(!valid){phase='error';rollButton.disabled=true;$('status').textContent='Konfigurationen skal have fem gyldige spørgsmål og terningkast.'}else {phase='intro';rollButton.disabled=true;window.MeaIntro(()=>{phase='ready';rollButton.disabled=false;A.init();A.voice('hello');started=true;rollButton.focus({preventScroll:true});scheduleIdle()})}
- rollButton.onclick=roll;$('mute').onclick=A.toggleSfx;$('musicMute').onclick=A.toggleMusic;
+ const gear=$('settingsToggle'),settings=$('settingsPanel'),settingsClose=$('settingsClose');
+ function setSettings(open,restore=false){settings.hidden=!open;gear.setAttribute('aria-expanded',String(open));if(open)settingsClose.focus({preventScroll:true});else if(restore)gear.focus({preventScroll:true})}
+ gear.onclick=()=>{A.click();setSettings(settings.hidden,!settings.hidden)};settingsClose.onclick=()=>{A.click();setSettings(false,true)};
+ document.addEventListener('pointerdown',e=>{if(!settings.hidden&&!settings.contains(e.target)&&!gear.contains(e.target))setSettings(false)});
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!settings.hidden){e.preventDefault();setSettings(false,true)}});
+ rollButton.onclick=()=>{setSettings(false);roll()};$('mute').onclick=A.toggleSfx;$('musicMute').onclick=A.toggleMusic;
  $('full').onclick=()=>{A.click();if(document.fullscreenElement)document.exitFullscreen?.();else document.documentElement.requestFullscreen?.().catch(()=>{})};
  $('load').onclick=()=>{A.click();$('file').click()};$('file').onchange=()=>A.replaceMusic($('file').files[0]);
  modal.addEventListener('keydown',e=>{if(e.key!=='Tab'||modal.hidden)return;const buttons=[...answers.children].filter(b=>!b.disabled);if(!buttons.length){e.preventDefault();return}const first=buttons[0],last=buttons[buttons.length-1];if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus()}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}});

@@ -35,7 +35,7 @@ window.MeaIntro=function(onPlay){
  <path d="M24 104 Q31 101 37 104 M25 110 Q34 106 40 110 M26 116 Q34 112 39 115" fill="none" stroke="#d88c59" stroke-linecap="round" stroke-width="1.15"/>
  <path d="M16 104 Q14 110 17 116 M25 91 L24 98" fill="none" stroke="#ffe4bb" stroke-linecap="round" stroke-width="1.8"/></g></svg>
  </div><div class="heroTwinkle" aria-hidden="true">✦</div></div>
- <div class="heroReveal"><div class="heroBoard" aria-hidden="true"></div><div class="heroSign"><div class="heroCrown" aria-hidden="true">✦ ★ ✦</div><h1>MeaNopoli</h1><p>Et magisk eventyr venter!</p><button class="introPlay" type="button" hidden>SPIL <span aria-hidden="true">★</span></button></div></div></div>
+ <div class="heroReveal"><div class="heroBoard" aria-hidden="true"></div><div class="heroSign"><div class="heroCrown" aria-hidden="true">✦ ★ ✦</div><h1>MeaNopoli</h1><p>Et magisk eventyr venter!</p></div></div><button class="introPlay heroPlay28" type="button" hidden>SPIL <span aria-hidden="true">★</span></button></div>
  <div class="heroBurst" aria-hidden="true"></div><button type="button" class="introSound">♫ Intro med lyd</button><button type="button" class="introSkip">Spring intro over</button>`;
  document.body.append(root);main.inert=true;
  root.querySelector('.heroOriginal').src=source.src;root.querySelector('.heroWink').src=blinkArt;
