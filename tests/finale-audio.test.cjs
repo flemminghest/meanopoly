@@ -5,7 +5,7 @@ const hits=[],notes=[],ctx=vm.createContext({acousticSnare:(...a)=>hits.push(a),
 vm.runInContext(code.slice(a,b),ctx);
 vm.runInContext('scoreBuild(false)',ctx);
 assert.ok(hits.length>40);assert.ok(hits.at(-1)[1]>hits[0][1]);assert.ok(hits.every((h,i)=>i===0||h[0]>hits[i-1][0]));
-for(let score=0;score<=5;score++){notes.length=0;vm.runInContext('scoreResult('+String(score>=3)+','+score+')',ctx);assert.ok(notes.length>=4);assert.ok(score>=3?notes[3]>notes[0]:notes[3]<notes[0]);}
+for(let score=0;score<=5;score++){notes.length=0;vm.runInContext('scoreResult('+String(score>=3)+','+score+')',ctx);assert.ok(notes.length>=4);assert.ok(score>=3?notes[4]>notes[0]:notes[3]<notes[0]);}
 assert.match(code,/source\.buffer=recordedSnare/);
 assert.match(code,/fetch\('\.\/music\/finale-snare\.wav'/);
 const intro=fs.readFileSync('game-intro.js','utf8'),board=fs.readFileSync('board-faren.svg','utf8'),logo=fs.readFileSync('intro-logo.svg','utf8');
