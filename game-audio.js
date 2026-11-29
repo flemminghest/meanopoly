@@ -58,19 +58,55 @@ function drumHit(at=0,power=.6,bass=false){
  noise(.07,.055*power,5200,at,'highpass',2500);
  slide(bass?135:225,bass?52:115,.13,.095*power,at);
 }
-function scoreBuild(short=false){
- if(short){drumHit(0,.65,true);return}
- let at=0,i=0;while(at<3.6){const p=at/3.6;drumHit(at,.35+p*.55,i++%4===0);at+=.24-.16*p}
+// CC0 recorded acoustic snare, same-origin asset prepared during the Pages build.
+let recordedSnare=null,snareLoad=null;
+function loadRecordedSnare(){
+ if(!ctx)return Promise.resolve();
+ if(!snareLoad)snareLoad=fetch('./music/finale-snare.wav',{cache:'force-cache'}).then(r=>{if(!r.ok)throw Error('Snare asset unavailable');return r.arrayBuffer()}).then(b=>ctx.decodeAudioData(b)).then(b=>{recordedSnare=b}).catch(e=>{console.warn('Acoustic snare unavailable; using local fallback',e);snareLoad=null});
+ return snareLoad;
 }
-function scorePrelude(short=false){if(short){drumHit(0,.65,true);return}let at=0,i=0;while(at<3.8){drumHit(at,.4+at*.12,i%4===0);if(i%4===0)tone(73+i*1.5,.25,.025,at,'triangle');i++;at+=.26-at*.047}}
-function scoreAnticipation(i,short=false){if(short){drumHit(0,.55,true);return}[0,.38,.76,1.1].forEach((at,j)=>drumHit(at,.4+j*.1,j===0||j===3));bell(392*2**(i/12),.38,.028,.12)}
-function scoreMiss(i){drumHit(0,.55,true);bell(330-i*9,.3,.055,.08);bell(247,.4,.035,.24)}
-function scoreLastDrum(short=false){if(short){drumHit(0,.8,true);return}let at=0,i=0;while(at<2.2){drumHit(at,.45+at*.16,i++%3===0);at+=.18-at*.045}drumHit(2.35,.9,true)}
-function scoreTick(points){drumHit(0,.8,true);const f=440*2**(points/6);[1,1.25,1.5,2].forEach((m,i)=>bell(f*m,.4,.055-i*.009,.06+i*.1))}
-function scoreResult(ok){
- drumHit(0,.9,true);
- if(ok){noise(.45,.065,4600,0,'highpass',1500);fanfare()}
- else{[330,277,196].forEach((f,i)=>{tone(f,.34,.055,.12+i*.23,'triangle');slide(f,f*.78,.28,.035,.12+i*.23)})}
+function acousticSnare(at,power,hand=0){
+ if(muted||!ctx||!sfxBus)return;
+ if(!recordedSnare){drumHit(at,power,false);return}
+ const t=ctx.currentTime+at,source=ctx.createBufferSource(),g=ctx.createGain();
+ source.buffer=recordedSnare;source.playbackRate.value=(hand%2===0?1:.975)+(Math.random()-.5)*.035;
+ g.gain.setValueAtTime(power*.48,t);g.gain.setTargetAtTime(.0001,t+.10,.055);
+ source.connect(g).connect(sfxBus);source.start(t);source.stop(t+.32);
+}
+function snareRoll(duration,from=.2,to=.8,short=false){
+ if(short){acousticSnare(0,.65,0);return}
+ let at=0,i=0;
+ while(at<duration-.20){
+  const p=at/duration,accent=i%4===0?1:.79,hand=i%2===0?1:.85;
+  acousticSnare(at,(from+(to-from)*p)*accent*hand,i);
+  at+=(.108-.060*p)*(1+(Math.random()-.5)*.1);i++;
+ }
+ acousticSnare(duration-.11,to,0);
+}
+function scoreBuild(short=false){snareRoll(3.6,.22,.83,short)}
+function scorePrelude(short=false){snareRoll(3.8,.14,.68,short)}
+function scoreAnticipation(i,short=false){snareRoll(1.25,.19,.62+i*.035,short)}
+function scoreMiss(i){
+ const melodies=[[440,349,294],[392,311,262],[349,294,233],[440,392,277],[330,262,196]];
+ drumHit(0,.3,true);
+ melodies[i%5].forEach((f,j)=>{tone(f,.38,.048,.08+j*.20,'triangle');slide(f,f*.91,.28,.025,.08+j*.20)});
+}
+function scoreLastDrum(short=false){snareRoll(2.65,.23,.95,short)}
+function scoreTick(points){
+ drumHit(0,.67,true);const f=440*2**(points/6);
+ [1,1.25,1.5,2].forEach((m,i)=>bell(f*m,.42,.067-i*.011,.04+i*.10));
+}
+function scoreResult(ok,points=ok?3:0){
+ if(ok){
+  drumHit(0,.9,true);noise(.48,.065,4600,0,'highpass',1500);
+  const notes=({3:[523,659,784,1047],4:[523,659,784,988,1047,1319],5:[523,659,784,1047,1319,1568,2093]})[points]||[523,659,784,1047];
+  notes.forEach((f,i)=>{bell(f,.68,.075,i*.14);tone(f*.5,.45,.025,i*.14,'triangle')});
+  [262,330,392,523].forEach((f,i)=>bell(f,.95,.035,.65+i*.12));
+ }else{
+  const notes=({0:[392,311,247,196],1:[440,349,294,247],2:[494,392,330,294]})[points]||[392,311,247,196];
+  notes.forEach((f,i)=>{tone(f,.66,.054,.12+i*.28,'triangle');slide(f,f*.87,.43,.035,.12+i*.28)});
+  bell(notes.at(-1),.85,.022,1.28);
+ }
 }
 function candyFirework(){noise(.22,.06,2500,0,'bandpass',420);[784,1047,1319,1568].forEach((f,i)=>bell(f,.42,.043,i*.065))}
 
@@ -84,7 +120,7 @@ function rampMusic(value,ms=240){
 function init(){
  if(!gameStarted)gameStarted=true;music.loop=true;
  if(!ctx){try{const C=window.AudioContext||window.webkitAudioContext;if(C){ctx=new C();const compressor=ctx.createDynamicsCompressor();compressor.threshold.value=-18;compressor.knee.value=20;compressor.ratio.value=4;compressor.attack.value=.008;compressor.release.value=.16;sfxBus=ctx.createGain();sfxBus.gain.value=muted?0:.72;sfxBus.connect(compressor).connect(ctx.destination)}}catch(e){ctx=null;sfxBus=null}}
- if(ctx){ctx.resume().catch(()=>{});for(const urls of Object.values(pool))for(const url of urls)decodeVoice(url).catch(()=>{})}
+ if(ctx){ctx.resume().catch(()=>{});loadRecordedSnare();for(const urls of Object.values(pool))for(const url of urls)decodeVoice(url).catch(()=>{})}
  if(!musicMuted){music.volume=finaleQuiet?0:voiceNow?.12:.34;music.play().catch(()=>{})}
 }
 function stopVoice(){
@@ -135,6 +171,11 @@ function nextReaction(ok){
 }
 function answerVoice(ok){const reaction=nextReaction(ok);stopVoice();voice(reaction.group,reaction)}
 function scoreVoice(ok,index){answerVoice(ok)}
+// Keep Cici Fyre's original recordings; no replacement or synthesized speech.
+function finaleVoice(ok,points){
+ const reaction=ok?{group:'laughter',index:points-3,rate:1}:{group:'wrong',index:0,rate:[.92,.96,1][points]};
+ stopVoice();voice(reaction.group,reaction);
+}
 let greetingReaction=0;
 function greetVoice(){
  const clips=['hey','laughter','hello','anime gasp'].flatMap(group=>(pool[group]||[]).map((_,index)=>({group,index,rate:1})));
@@ -162,5 +203,5 @@ function unlockAudio(){if(gameStarted&&ctx&&ctx.state!=='running')ctx.resume().c
 document.addEventListener('pointerdown',unlockAudio,{passive:true});
 document.addEventListener('keydown',unlockAudio);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)unlockAudio()});
-return {init,voice,stopVoice,toggleMusic,toggleSfx,replaceMusic,click,pass,diceRattle,diceResult,hopSound,hopImpact,footstep,land,nugFall,nugLand,nugPoof,questionSound,questionTheme,answer,close,fanfare,bell,scoreBuild,scoreTick,scorePrelude,scoreAnticipation,scoreMiss,scoreLastDrum,answerVoice,scoreVoice,greetVoice,finaleMusic,scoreResult,candyFirework};
+return {init,voice,stopVoice,toggleMusic,toggleSfx,replaceMusic,click,pass,diceRattle,diceResult,hopSound,hopImpact,footstep,land,nugFall,nugLand,nugPoof,questionSound,questionTheme,answer,close,fanfare,bell,scoreBuild,scoreTick,scorePrelude,scoreAnticipation,scoreMiss,scoreLastDrum,answerVoice,scoreVoice,greetVoice,finaleVoice,finaleMusic,scoreResult,candyFirework};
 })();

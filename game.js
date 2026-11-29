@@ -97,7 +97,7 @@
    if(ok){revealed++;result.textContent=revealed+' / '+route.length+' point';E.scorePulse(revealed);A.scoreTick(revealed)}
    else{A.scoreMiss(i)}
    E.scoreMood(ok?'right':'wrong');A.scoreVoice(ok,i);
-   feedback.textContent=ok?'★ Rigtigt! +1 point':'Ikke helt – ingen point denne gang ♥';
+   feedback.textContent=ok?'★ YEAAH! +1 point':'Ikke helt – ingen point denne gang ♥';
    await E.wait(2400);
   }
   feedback.textContent='Og det endelige resultat er…';E.scoreMood('wait');
@@ -108,7 +108,7 @@
   modal.classList.remove('scoreSuspense36');modal.classList.add(good?'scoreGood36':'scoreLow36');
   $('theme').textContent=score===route.length?'🏆':good?'🎉':'💗';
   feedback.textContent=score===route.length?'Fantastisk! Alle svar var rigtige!':good?'★ YEAH! Godt gået! ★':'Øv! Måske næste gang. ♥';
-  E.scoreMood(good?'win':'loss');E.finalScoreReveal();A.scoreResult(good);A.scoreVoice(good,5);
+  E.scoreMood(good?'win':'loss');E.finalScoreReveal();A.scoreResult(good,score);A.finaleVoice(good,score);
   if(good){E.modalBurst('victory');await E.candyFireworks(true)}
   else{await E.candyFireworks(false)}
   const replay=document.createElement('button');replay.type='button';replay.textContent='Spil igen ✨';replay.onclick=restart;answers.append(replay);modal.classList.add('victory');modal.hidden=false;phase='finished';E.enableScoreClick(clickMea);setTimeout(()=>{if(phase==='finished')replay.focus({preventScroll:true})},600)

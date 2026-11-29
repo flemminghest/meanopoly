@@ -26,7 +26,7 @@ window.MeaIntro=function(onPlay,onTest){
  const main=document.querySelector('main'),source=$('meaSprite');
  const root=document.createElement('section');root.className='meaIntro heroIntro26';root.setAttribute('role','dialog');root.setAttribute('aria-modal','true');root.setAttribute('aria-label','Velkommen til MeaNopoli');
  root.innerHTML=`<div class="introSky" aria-hidden="true"><div class="introRainbow"></div><div class="heroSun"></div></div>
- <div class="heroGarden" aria-hidden="true"></div><div class="introSweets" aria-hidden="true"></div>
+ <div class="heroGarden" aria-hidden="true"></div><div class="introSweets" aria-hidden="true"></div><div class="heroButterflies46" aria-hidden="true"></div>
  <div class="heroScene"><div class="heroHalo"></div><div class="heroPortrait" aria-label="Mea">
  <div class="heroFigure"><img class="heroOriginal" alt="Mea i sin sorte kjole"><img class="heroWink" alt="" aria-hidden="true"><img class="heroBlink30" alt="" aria-hidden="true">
  <svg class="heroThumb" viewBox="0 0 164 351" aria-hidden="true">
@@ -37,7 +37,7 @@ window.MeaIntro=function(onPlay,onTest){
  <path d="M24 104 Q31 101 37 104 M25 110 Q34 106 40 110 M26 116 Q34 112 39 115" fill="none" stroke="#d88c59" stroke-linecap="round" stroke-width="1.15"/>
  <path d="M16 104 Q14 110 17 116 M25 91 L24 98" fill="none" stroke="#ffe4bb" stroke-linecap="round" stroke-width="1.8"/></g></svg>
  </div><div class="heroTwinkle" aria-hidden="true">✦</div></div>
- <div class="heroReveal"><div class="heroSign"><div class="heroCrown" aria-hidden="true">✦ ★ ✦</div><h1>MeaNopoli</h1><p>Et magisk eventyr venter!</p></div></div><button class="introPlay heroPlay28" type="button" hidden>SPIL <span aria-hidden="true">★</span></button></div>
+ <div class="heroReveal"><div class="heroSign heroBoardLogo46"><h1><img src="./intro-logo.svg?v=4.6" alt="MeaNopoli"></h1><p>Et magisk eventyr venter!</p></div></div><button class="introPlay heroPlay28" type="button" hidden>SPIL <span aria-hidden="true">★</span></button></div>
  <div class="heroBurst" aria-hidden="true"></div><section class="introFinaleTests42" aria-label="Test af afslutning"><strong>Test afslutningen direkte</strong><div class="introFinaleGrid42"><button type="button" data-finale-score="0">0 point</button><button type="button" data-finale-score="1">1 point</button><button type="button" data-finale-score="2">2 point</button><button type="button" data-finale-score="3">3 point</button><button type="button" data-finale-score="4">4 point</button><button type="button" data-finale-score="5">5 point</button></div></section><div class="introControls"><button type="button" id="introFull" aria-pressed="false">⛶ Fuld skærm</button><button type="button" class="introSkip">Spring intro over</button></div>`;
  document.body.append(root);main.inert=true;
  root.querySelector('.heroOriginal').src=source.src;root.querySelector('.heroWink').src=blinkArt;root.querySelector('.heroBlink30').src=blinkArt;
@@ -48,7 +48,21 @@ window.MeaIntro=function(onPlay,onTest){
  for(let i=0;i<32;i++){const el=document.createElement('span');el.textContent=['🌸','🌷','🍭','🌺','🌼','🍬'][i%6];el.style.setProperty('--x',(i*3.2)+'%');el.style.setProperty('--size',(2.6+(i%4)*.85)+'rem');el.style.setProperty('--delay',((i%8)*.12)+'s');garden.append(el)}
  for(let i=0;i<72;i++){const el=document.createElement('i');el.textContent=['★','✦','💗','✧'][i%4];const a=i*Math.PI*2/24;el.style.setProperty('--dx',Math.cos(a)*(140+i%5*35)+'px');el.style.setProperty('--dy',Math.sin(a)*(120+i%6*27)+'px');el.style.setProperty('--delay',([2.1,6.35,8.25][Math.floor(i/24)]+i%5*.09)+'s');burst.append(el)}
  const play=root.querySelector('.introPlay'),skip=root.querySelector('.introSkip');
- const sign=root.querySelector('.heroSign');for(let k=0;k<32;k++){const b=document.createElement('i');b.className='introBulb30';const t=k%8/7,edge=Math.floor(k/8);b.style.left=(edge===0?t*100:edge===1?100:edge===2?100-t*100:0)+'%';b.style.top=(edge===0?0:edge===1?t*100:edge===2?100:100-t*100)+'%';b.style.setProperty('--delay',(-k*.13)+'s');sign.append(b)}
+ const butterflies=root.querySelector('.heroButterflies46');
+ const plans=[
+  ['depart','10%','94%','#ff8eb9',.45,5.3,1],
+  ['depart','86%','92%','#ffd46b',1.6,5.6,-1],
+  ['land','18%','91%','#c6a1f5',2.0,5.4,1],
+  ['land','83%','91%','#8dddc9',3.2,5.9,-1],
+  ['depart','6%','90%','#f7c885',6.35,3.0,1],
+  ['land','67%','91%','#f39ecb',6.9,3.0,-1]
+ ];
+ plans.forEach(([kind,x,y,color,delay,duration,dir])=>{
+  const b=document.createElement('span');b.className='heroButterfly46 '+kind;
+  for(const [k,v] of Object.entries({x,y,color,delay:delay+'s',duration:duration+'s',dir}))b.style.setProperty('--'+k,String(v));
+  b.innerHTML='<i class="butterWing46 left"></i><i class="butterWing46 right"></i><i class="butterBody46"></i>';
+  butterflies.append(b);
+ });
  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;let timer,finished=false,closed=false,overture=null;
  function reveal(){if(finished)return;finished=true;clearTimeout(timer);root.classList.add('introReady');play.hidden=false;skip.hidden=true;play.focus({preventScroll:true})}
  function run(){clearTimeout(timer);root.classList.remove('heroRunning');void root.offsetWidth;root.classList.add('heroRunning');timer=setTimeout(reveal,reduced?0:10000)}

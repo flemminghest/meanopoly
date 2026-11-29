@@ -1,0 +1,6 @@
+Acoustic snare recording: Virtuosity Drums, Versilian Studios.
+CC0 1.0 Universal.
+Source: https://github.com/sfzinstruments/virtuosity_drums/blob/9f04cf9a734527edfbb0a4eee1f674e45bbf71bc/Samples/mid/snare/mid_snare_center_vl30.flac
+License: https://github.com/sfzinstruments/virtuosity_drums/blob/9f04cf9a734527edfbb0a4eee1f674e45bbf71bc/LICENSE
+Source SHA256: 3b26473469dfdbf7de685ede8eaea791fa28d6bccb745ad72d40e20f62913e5e
+Converted to short mono PCM WAV for browser playback. Cici Fyre's existing voice bank is unchanged.

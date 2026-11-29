@@ -463,3 +463,25 @@
 @keyframes meaLivingIdle45{0%,100%{transform:rotate(-1.5deg)}28%{transform:rotate(.8deg)}50%{transform:rotate(1.8deg)}78%{transform:rotate(-.5deg)}}
 @keyframes meaHello45{0%,100%{transform:none}16%{transform:rotate(-5deg)}35%{transform:rotate(5deg)}55%{transform:rotate(-4deg)}75%{transform:rotate(2deg)}}
 @media(prefers-reduced-motion:reduce){.pawn .pawnArt,.scoreCanvas45{animation:none!important}}
+
+/* Exact artwork from the playing board; no substitute typography or gold frame. */
+.heroIntro26 .heroSign.heroBoardLogo46{background:linear-gradient(#fff3df,#f4d4b6);border:3px solid #ffe9cf;border-radius:28px;padding:clamp(10px,2vh,19px) clamp(12px,2vw,24px) clamp(10px,2vh,18px) clamp(55px,14vw,170px);box-shadow:0 7px 0 #bc8d69,0 14px 32px #8c553f45,inset 0 0 0 3px #fff3df;overflow:hidden}
+.heroBoardLogo46 h1{margin:0;line-height:0}
+.heroBoardLogo46 h1 img{display:block;width:100%;height:auto;border-radius:16px;object-fit:contain}
+.heroIntro26 .heroBoardLogo46 p{margin:.35em 0 0;color:#75432e;text-shadow:0 1px #fff3df}
+.heroButterflies46{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:3}
+.heroButterfly46{position:absolute;left:var(--x);top:var(--y);width:clamp(20px,3vw,40px);aspect-ratio:1.2;opacity:0;perspective:100px;transform:translate(-50%,-100%);filter:drop-shadow(0 2px 2px #78504935)}
+.heroRunning .heroButterfly46.depart{animation:butterDepart46 var(--duration) var(--delay) ease-in-out both}
+.heroRunning .heroButterfly46.land{animation:butterLand46 var(--duration) var(--delay) ease-in-out both}
+.butterWing46{position:absolute;top:0;width:53%;height:93%;background:radial-gradient(circle at 50% 30%,#fff9d9 0 7%,transparent 9%),radial-gradient(circle at 55% 71%,#fff4d7 0 6%,transparent 9%),linear-gradient(135deg,#fff7e6,var(--color) 50%,#b96d944d);border:1px solid #925c755e;box-shadow:inset 0 1px 2px #fff9;animation:butterFlap46 .23s ease-in-out infinite alternate}
+.butterWing46.left{left:0;transform-origin:100% 50%;border-radius:70% 80% 45% 65% / 48% 60% 60% 56%}
+.butterWing46.right{right:0;transform-origin:0 50%;border-radius:80% 70% 65% 45% / 60% 48% 56% 60%}
+.butterBody46{position:absolute;left:46%;top:20%;width:8%;height:70%;border-radius:50%;background:#865465}
+@keyframes butterFlap46{from{transform:rotateY(12deg)}to{transform:rotateY(70deg)}}
+@keyframes butterDepart46{0%{opacity:0;transform:translate(-50%,0) rotate(-10deg)}9%,26%{opacity:1;transform:translate(-50%,-100%) rotate(8deg)}44%{opacity:1;transform:translate(calc(var(--dir)*5vw),-16vh) rotate(-12deg)}68%{opacity:1;transform:translate(calc(var(--dir)*10vw),-30vh) rotate(14deg)}100%{opacity:0;transform:translate(calc(var(--dir)*-20vw),-80vh) rotate(-20deg)}}
+@keyframes butterLand46{0%{opacity:0;transform:translate(calc(var(--dir)*-16vw),-42vh) rotate(-16deg)}14%{opacity:1;transform:translate(calc(var(--dir)*-12vw),-28vh) rotate(16deg)}40%{opacity:1;transform:translate(calc(var(--dir)*5vw),-18vh) rotate(-12deg)}64%{opacity:1;transform:translate(calc(var(--dir)*-3vw),-6vh) rotate(10deg)}82%,100%{opacity:1;transform:translate(-50%,-100%) rotate(0)}}
+.heroIntro26.introReady .heroButterfly46.land{opacity:1;transform:translate(-50%,-100%);animation:none}
+.heroIntro26.introReady .heroButterfly46.land .butterWing46{animation-duration:2.1s}
+.heroIntro26.introReady .heroButterfly46.depart{opacity:0;animation:none}
+@media(max-width:650px){.heroIntro26 .heroSign.heroBoardLogo46{width:88vw;padding-left:clamp(60px,23vw,145px);padding-right:8px}}
+@media(prefers-reduced-motion:reduce){.heroButterfly46,.butterWing46{animation:none!important}.heroButterfly46.land{opacity:1}}
