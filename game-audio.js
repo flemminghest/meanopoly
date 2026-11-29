@@ -59,27 +59,50 @@ function drumHit(at=0,power=.6,bass=false){
  slide(bass?135:225,bass?52:115,.13,.095*power,at);
 }
 // CC0 recorded acoustic snare, same-origin asset prepared during the Pages build.
-let recordedSnare=null,snareLoad=null;
+let recordedSnare=null,snareLoad=null,recordedRolls=[],recordedBuzz=[],rollVariant=0;
+const drumSource48='https://raw.githubusercontent.com/sfzinstruments/virtuosity_drums/9f04cf9a734527edfbb0a4eee1f674e45bbf71bc/Samples/mid/snare/';
+async function decodeDrum48(urls){
+ for(const url of urls){try{const r=await fetch(url,{cache:'force-cache'});if(!r.ok)throw Error('Missing drum asset');return await ctx.decodeAudioData(await r.arrayBuffer())}catch(e){}}
+ return null;
+}
 function loadRecordedSnare(){
  if(!ctx)return Promise.resolve();
- if(!snareLoad)snareLoad=fetch('./music/finale-snare.wav',{cache:'force-cache'}).then(r=>{if(!r.ok)throw Error('Snare asset unavailable');return r.arrayBuffer()}).then(b=>ctx.decodeAudioData(b)).catch(()=>fetch('./music/finale-snare.flac?v=4.7',{cache:'force-cache'}).then(r=>{if(!r.ok)throw Error('Recorded FLAC unavailable');return r.arrayBuffer()}).then(b=>ctx.decodeAudioData(b))).then(b=>{recordedSnare=b}).catch(e=>{console.warn('Acoustic snare unavailable; using local fallback',e);snareLoad=null});
+ if(!snareLoad){
+  const hit=decodeDrum48(['./music/finale-snare.wav','./music/finale-snare.flac?v=4.7']).then(b=>{recordedSnare=b});
+  const buzz=Promise.all([4,9].map(n=>decodeDrum48(['./music/finale-buzz-'+n+'.wav','./music/finale-buzz-'+n+'.flac?v=4.8']))).then(b=>{recordedBuzz=b.filter(Boolean)});
+  const roll=Promise.all([2,5].map(n=>decodeDrum48(['./music/finale-roll-'+n+'.wav?v=4.8',drumSource48+'mid_snare_roll_vl'+n+'.wav']))).then(b=>{recordedRolls=b.filter(Boolean)});
+  snareLoad=Promise.all([hit,buzz,roll]).then(()=>{if(!recordedRolls.length)console.warn('Full acoustic roll unavailable; using recorded buzz strokes')});
+ }
  return snareLoad;
+}
+function recordedRoll48(duration,from,to,short){
+ if(muted||!ctx||!sfxBus)return true;
+ const b=recordedRolls.length?recordedRolls[rollVariant++%recordedRolls.length]:null;
+ if(!b)return false;
+ const t=ctx.currentTime+.008,d=short?.15:duration-.065,source=ctx.createBufferSource(),g=ctx.createGain();
+ source.buffer=b;source.playbackRate.value=1;
+ if(b.duration<d+.03){source.loop=true;source.loopStart=Math.min(.12,b.duration*.15);source.loopEnd=Math.max(source.loopStart+.02,b.duration-.05)}
+ g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(Math.max(.06,from*.65),t+.025);
+ g.gain.linearRampToValueAtTime(Math.max(.08,to*.85),t+d*.91);g.gain.linearRampToValueAtTime(.0001,t+d);
+ source.connect(g).connect(sfxBus);source.start(t);source.stop(t+d+.015);return true;
 }
 function acousticSnare(at,power,hand=0){
  if(muted||!ctx||!sfxBus)return;
- if(!recordedSnare){drumHit(at,power,false);return}
+ const sample=recordedBuzz.length?recordedBuzz[hand%recordedBuzz.length]:recordedSnare;
+ if(!sample){drumHit(at,power,false);return}
  const t=ctx.currentTime+at,source=ctx.createBufferSource(),g=ctx.createGain();
- source.buffer=recordedSnare;source.playbackRate.value=(hand%2===0?1:.975)+(Math.random()-.5)*.035;
- g.gain.setValueAtTime(power*.48,t);g.gain.setTargetAtTime(.0001,t+.10,.055);
- source.connect(g).connect(sfxBus);source.start(t);source.stop(t+.32);
+ source.buffer=sample;source.playbackRate.value=(hand%2===0?1:.985)+(Math.random()-.5)*.02;
+ g.gain.setValueAtTime(power*.34,t);g.gain.setTargetAtTime(.0001,t+.12,.07);
+ source.connect(g).connect(sfxBus);source.start(t);source.stop(t+.38);
 }
 function snareRoll(duration,from=.2,to=.8,short=false){
+ if(recordedRoll48(duration,from,to,short))return;
  if(short){acousticSnare(0,.65,0);return}
  let at=0,i=0;
  while(at<duration-.20){
   const p=at/duration,accent=i%4===0?1:.79,hand=i%2===0?1:.85;
   acousticSnare(at,(from+(to-from)*p)*accent*hand,i);
-  at+=(.108-.060*p)*(1+(Math.random()-.5)*.1);i++;
+  at+=(.078-.045*p)*(1+(Math.random()-.5)*.13);i++;
  }
  acousticSnare(duration-.11,to,0);
 }

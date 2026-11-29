@@ -30,6 +30,7 @@ jobs:
           node tests/voices.test.cjs
           node tests/finale-audio.test.cjs
           node tests/poses.test.cjs
+          node tests/intro-audio.test.cjs
           node --check game-effects.js
           node --check game-intro.js
           node --check game-audio.js
@@ -51,6 +52,22 @@ jobs:
           test -s music/finale-snare.wav
           ffprobe -v error -show_entries stream=codec_name,sample_rate -of default=nw=1 music/finale-snare.wav
           echo 'Recorded acoustic snare ready (CC0)'
+          for n in 4 9; do
+            ffmpeg -v error -y -i "music/finale-buzz-$n.flac" -af 'silenceremove=start_periods=1:start_duration=0.001:start_threshold=-65dB' -t 0.65 -ac 1 -ar 44100 -c:a pcm_s16le "music/finale-buzz-$n.wav"
+            test -s "music/finale-buzz-$n.wav"
+          done
+          for n in 2 5; do
+            case "$n" in
+              2) expected=dc9410ad60da06807ec994dd72c013d17a993da0 ;;
+              5) expected=d3a0e6bceaa233907efd4038dc25990c2c92eabd ;;
+            esac
+            curl --fail --location --retry 3 "https://raw.githubusercontent.com/sfzinstruments/virtuosity_drums/9f04cf9a734527edfbb0a4eee1f674e45bbf71bc/Samples/mid/snare/mid_snare_roll_vl$n.wav" -o "/tmp/meanopoly-roll-$n.wav"
+            test "$(git hash-object "/tmp/meanopoly-roll-$n.wav")" = "$expected"
+            ffmpeg -v error -y -i "/tmp/meanopoly-roll-$n.wav" -af 'silenceremove=start_periods=1:start_duration=0.005:start_threshold=-55dB' -t 5 -ac 1 -ar 44100 -c:a pcm_s16le "music/finale-roll-$n.wav"
+            test -s "music/finale-roll-$n.wav"
+            ffprobe -v error -show_entries format=duration -of default=nw=1 "music/finale-roll-$n.wav"
+            echo "Verified real continuous acoustic roll $n"
+          done
       - name: Verify release entry file
         run: |
           test -s spil-31.html
@@ -58,9 +75,9 @@ jobs:
           grep -Fq 'game.js?v=4.7' spil-31.html
           grep -Fq 'game-config.js?v=3.8' spil-31.html
           grep -Fq 'game-effects.js?v=4.7' spil-31.html
-          grep -Fq 'game-v16.css?v=4.7' spil-31.html
-          grep -Fq 'game-audio.js?v=4.7' spil-31.html
-          grep -Fq 'game-intro.js?v=4.6' spil-31.html
+          grep -Fq 'game-v16.css?v=4.8' spil-31.html
+          grep -Fq 'game-audio.js?v=4.8' spil-31.html
+          grep -Fq 'game-intro.js?v=4.8' spil-31.html
           grep -Fq 'data-finale-score=' game-intro.js
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3

@@ -502,3 +502,7 @@
 .modal.questionStage47 .panel #theme{font-size:clamp(13px,2.3vmin,23px)!important}
 .modal.questionStage47 .correctPartyTitle{left:63%;width:70%;font-size:clamp(18px,4vmin,46px)}
 @media(max-width:540px),(max-height:600px){.board .modal.questionStage47 .panel{padding:5px 9px 7px;border-width:5px}.modal.questionStage47 .panel #question{margin:3px 0;font-size:clamp(10px,2.5vmin,15px)}.modal.questionStage47 .panel .answers{gap:4px}.modal.questionStage47 .panel .answers button{min-height:24px;padding:3px 5px 3px 19px;font-size:clamp(9px,2.1vmin,13px)}.modal.questionStage47 .panel .answers button:after{left:4px;font-size:10px}.modal.questionStage47 .panel #heading{padding:2px 6px;margin-bottom:2px}.modal.questionStage47 .nuggetQuestionArt{margin:2px 0;gap:4px}.modal.questionStage47 .nuggetPreview{width:clamp(16px,4.5vmin,30px)}}
+
+/* Intro playback gate only when the browser blocks autoplay; no separate audio toggle. */
+.heroIntro26 .introStart48{position:absolute;z-index:30;left:50%;bottom:12%;transform:translateX(-50%);white-space:nowrap;padding:14px 30px;border:3px solid #fff6cf;background:linear-gradient(#ffefb5,#ffc95b);color:#81405b;box-shadow:0 5px #bc8156,0 0 30px #fff0a1;font-size:clamp(18px,4vmin,31px)}
+.heroIntro26 .introStart48:hover{transform:translateX(-50%) scale(1.04)}

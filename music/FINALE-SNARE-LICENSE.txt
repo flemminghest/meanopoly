@@ -4,3 +4,10 @@ Source: https://github.com/sfzinstruments/virtuosity_drums/blob/9f04cf9a734527ed
 License: https://github.com/sfzinstruments/virtuosity_drums/blob/9f04cf9a734527edfbb0a4eee1f674e45bbf71bc/LICENSE
 Source SHA256: 3b26473469dfdbf7de685ede8eaea791fa28d6bccb745ad72d40e20f62913e5e
 Converted to short mono PCM WAV for browser playback. Cici Fyre's existing voice bank is unchanged.
+
+Additional CC0 recordings from the same pinned revision:
+mid_snare_buzz_vl4.flac (Git blob ea62abf606f6dfcc6194b52001bfbc8beab6f447)
+mid_snare_buzz_vl9.flac (Git blob d7b712ad9087b90375ec6855b3782847afbb92f5)
+mid_snare_roll_vl2.wav (Git blob dc9410ad60da06807ec994dd72c013d17a993da0)
+mid_snare_roll_vl5.wav (Git blob d3a0e6bceaa233907efd4038dc25990c2c92eabd)
+All from Samples/mid/snare/ at the source revision above. Continuous roll recordings are verified and converted during the Pages build; the original buzz FLACs are committed for offline fallback.

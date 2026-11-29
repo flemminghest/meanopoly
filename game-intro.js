@@ -3,12 +3,12 @@
 // Original short tropical overture. The existing Steelpan Island track is untouched.
 function introOverture(){
  const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return null;
- const c=new AC(),master=c.createGain();master.gain.value=.45;const comp=c.createDynamicsCompressor();master.connect(comp).connect(c.destination);
+ const c=new AC(),master=c.createGain(),musicBus=c.createGain(),effectsBus=c.createGain();master.gain.value=.72;musicBus.gain.value=.72;effectsBus.gain.value=.85;const comp=c.createDynamicsCompressor();musicBus.connect(master);effectsBus.connect(master);master.connect(comp).connect(c.destination);
  const start=c.currentTime+.08,beat=.44;
  const hz=n=>440*2**((n-69)/12);
- function pan(n,t,v=.11,d=.6){
+ function pan(n,t,v=.11,d=.6,bus=musicBus){
   const f=hz(n);for(const [ratio,amp,decay] of [[1,1,1],[2,.32,.55],[3.01,.12,.28],[4.06,.05,.16]]){
-   const o=c.createOscillator(),g=c.createGain();o.frequency.value=f*ratio;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v*amp,t+.008);g.gain.exponentialRampToValueAtTime(.0001,t+d*decay);o.connect(g);g.connect(master);o.start(t);o.stop(t+d*decay+.02)
+   const o=c.createOscillator(),g=c.createGain();o.frequency.value=f*ratio;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v*amp,t+.008);g.gain.exponentialRampToValueAtTime(.0001,t+d*decay);o.connect(g);g.connect(bus);o.start(t);o.stop(t+d*decay+.02)
   }
  }
  const chords=[[60,64,67,72],[57,60,64,69],[65,69,72,77],[67,71,74,79],[60,64,67,76]];
@@ -16,10 +16,28 @@ function introOverture(){
  melody.forEach((n,i)=>pan(n,start+i*.32,.09+i*.001,.55));
  for(let i=0;i<20;i++){const chord=chords[Math.floor(i/4)];const t=start+i*beat;pan(chord[0]-12,t,.10,.45);chord.slice(1).forEach((n,j)=>pan(n,t+.16+j*.025,.033,.55))}
  [60,64,67,72,76,79,84].forEach((n,i)=>pan(n,start+8.85+i*.045,.085,1.05));
+ musicBus.gain.setValueAtTime(.72,start+8.15);musicBus.gain.linearRampToValueAtTime(0,start+10.05);
  // Musical accents synchronized with the flowers, winks, thumbs-up and sign.
- for(const [at,notes] of [[.35,[84,88,91]],[1.65,[79,84,88]],[2.9,[88,91]],[4.15,[84,91]],[5.3,[86,89,93]],[6.4,[79,84,88,91,96]],[7.1,[91,96]],[8.05,[67,72,76,79,84]],[9.35,[84,88,91,96]]])notes.forEach((n,j)=>pan(n,start+at+j*.055,.08,.55));
- const resume=c.resume().catch(()=>{});
- return {context:c,resume,stop(){if(c.state==='closed')return;const t=c.currentTime;master.gain.cancelScheduledValues(t);master.gain.setTargetAtTime(.0001,t,.045);setTimeout(()=>c.close().catch(()=>{}),220)}};
+ for(const [at,notes] of [[.35,[84,88,91]],[1.65,[79,84,88]],[2.9,[88,91]],[4.15,[84,91]],[5.3,[86,89,93]],[6.4,[79,84,88,91,96]],[7.1,[91,96]],[8.05,[67,72,76,79,84]],[9.35,[84,88,91,96]]])notes.forEach((n,j)=>pan(n,start+at+j*.055,.10,.55,effectsBus));
+ // Separate sound effects: soft movement, sparkling magic and the final logo fanfare.
+ const noise=c.createBuffer(1,Math.ceil(c.sampleRate*.7),c.sampleRate),samples=noise.getChannelData(0);
+ for(let k=0;k<samples.length;k++)samples[k]=Math.random()*2-1;
+ function whoosh(at,d,volume,from,to){
+  const t=start+at,s=c.createBufferSource(),filter=c.createBiquadFilter(),g=c.createGain();s.buffer=noise;filter.type='bandpass';filter.Q.value=.9;
+  filter.frequency.setValueAtTime(from,t);filter.frequency.exponentialRampToValueAtTime(to,t+d);
+  g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(volume,t+d*.22);g.gain.exponentialRampToValueAtTime(.0001,t+d);
+  s.connect(filter).connect(g).connect(effectsBus);s.start(t);s.stop(t+d+.01);
+ }
+ [[.18,.58,.12,450,2200],[2.85,.55,.10,700,2800],[6.15,.48,.22,750,4500],[8.08,.62,.18,500,3400],[9.3,.52,.11,1600,6000]].forEach(a=>whoosh(...a));
+ for(const at of [2.1,6.35,8.25])for(let j=0;j<8;j++)pan(79+j*2,start+at+j*.06,.065,.32,effectsBus);
+ [67,72,76,79,84,88].forEach((n,j)=>pan(n,start+8.65+j*.09,.12,.85,effectsBus));
+ let stopped=false,closeTimer=null;
+ function stop(seconds=.55){if(stopped||c.state==='closed')return;stopped=true;clearTimeout(closeTimer);
+  if(c.state!=='running'){c.close().catch(()=>{});return}
+  const t=c.currentTime,g=master.gain;if(g.cancelAndHoldAtTime)g.cancelAndHoldAtTime(t);else{g.cancelScheduledValues(t);g.setValueAtTime(g.value,t)}
+  g.linearRampToValueAtTime(0,t+seconds);closeTimer=setTimeout(()=>c.close().catch(()=>{}),seconds*1000+70);
+ }
+ return {context:c,resume:()=>c.resume().catch(()=>{}),stop};
 }
 
 window.MeaIntro=function(onPlay,onTest){
@@ -63,17 +81,28 @@ window.MeaIntro=function(onPlay,onTest){
   b.innerHTML='<i class="butterWing46 left"></i><i class="butterWing46 right"></i><i class="butterBody46"></i>';
   butterflies.append(b);
  });
- const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;let timer,finished=false,closed=false,overture=null;
- function reveal(){if(finished)return;finished=true;clearTimeout(timer);root.classList.add('introReady');play.hidden=false;skip.hidden=true;play.focus({preventScroll:true})}
- function run(){clearTimeout(timer);root.classList.remove('heroRunning');void root.offsetWidth;root.classList.add('heroRunning');timer=setTimeout(reveal,reduced?0:10000)}
- function startAudio(){try{overture=introOverture()}catch(e){console.warn('Intro audio unavailable',e)}}
- function unlock(e){if(finished||e.target?.closest?.('button'))return;if(overture?.context.state==='running')return;overture?.stop();startAudio();run()}
+ const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;let timer,finished=false,closed=false,overture=null,running=false,releaseTimer;
+ const startGate=document.createElement('button');startGate.type='button';startGate.className='introStart48';startGate.textContent='Start intro ✨';startGate.setAttribute('aria-label','Start intro');startGate.hidden=true;root.append(startGate);
+ function reveal(){if(finished)return;finished=true;clearTimeout(timer);startGate.hidden=true;root.classList.add('introReady');play.hidden=false;skip.hidden=true;play.focus({preventScroll:true});if(running)releaseTimer=setTimeout(()=>overture?.stop(.24),reduced?10500:500)}
+ function run(){if(running||finished||closed)return;running=true;startGate.hidden=true;root.classList.remove('heroRunning');void root.offsetWidth;root.classList.add('heroRunning');timer=setTimeout(reveal,reduced?0:10000)}
+ function startAudio(){
+  if(finished||closed||running)return;
+  try{
+   if(!overture){overture=introOverture();if(!overture){run();return}
+    overture.context.addEventListener('statechange',()=>{if(overture.context.state==='running')run()});
+   }
+   if(overture.context.state==='running'){run();return}
+   startGate.hidden=false;overture.resume().then(()=>{if(overture.context.state==='running')run()});
+  }catch(e){console.warn('Intro audio unavailable',e);run()}
+ }
+ function unlock(e){if(finished||closed||running||e.target===skip||e.target?.closest?.('[data-finale-score]'))return;startAudio()}
+ startGate.onclick=startAudio;
  root.addEventListener('pointerdown',unlock);root.addEventListener('keydown',e=>{if(e.key!=='Escape'&&e.key!=='Tab')unlock(e)});
  function closeIntro(){
   if(closed)return false;
-  closed=true;finished=true;clearTimeout(timer);overture?.stop();root.remove();main.inert=false;return true;
+  closed=true;finished=true;clearTimeout(timer);clearTimeout(releaseTimer);overture?.stop(.55);root.remove();main.inert=false;return true;
  }
- skip.onclick=()=>{overture?.stop();reveal()};
+ skip.onclick=()=>{overture?.stop(.55);reveal()};
  play.onclick=()=>{if(closeIntro())return onPlay()};
  for(const button of root.querySelectorAll('[data-finale-score]')){
   button.onclick=()=>{const count=Number(button.dataset.finaleScore);if(typeof onTest==='function'&&Number.isInteger(count)&&count>=0&&count<=5&&closeIntro())return onTest(count)};
@@ -86,5 +115,5 @@ window.MeaIntro=function(onPlay,onTest){
    e.preventDefault();buttons[next].focus();
   }
   if(e.key==='Escape'&&!document.fullscreenElement)skip.click()});
- skip.focus({preventScroll:true});startAudio();run();
+ startAudio();if(!running)startGate.focus({preventScroll:true});else skip.focus({preventScroll:true});
 };
