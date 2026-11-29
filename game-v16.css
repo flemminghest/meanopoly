@@ -296,3 +296,8 @@
 @keyframes heroCamera28{0%{opacity:0;transform:translate(-50%,-50%) scale(.52)}18%{opacity:1;transform:translate(-50%,-50%) scale(1.04)}30%,73%{opacity:1;transform:translate(-50%,-50%) scale(1)}100%{left:29%;top:47%;height:min(59vh,55vw,620px);transform:translate(-50%,-50%)}}
 @keyframes heroPlayPop28{from{opacity:0;scale:.5}to{opacity:1;scale:1}}
 @media(max-width:650px){.heroIntro26 .heroSign{left:55%;top:43%;width:88vw;padding-left:clamp(48px,23vw,145px);padding-right:10px}.heroIntro26 .heroSign h1{font-size:clamp(26px,7vw,45px)}.heroIntro26 .heroSign p{font-size:clamp(12px,3.3vw,18px)}.heroIntro26 .heroBoard{right:2%;width:45vw;bottom:15%}.heroIntro26.introReady .heroPortrait{height:min(55vh,64vw);left:23%;top:48%}}
+
+/* Incorrect answers must never resemble a win. */
+.modal:not(.victory) .panel .answers button.chosen.incorrect{background:linear-gradient(#ffe8e5,#ef9b9f)!important;color:#792d3d!important;outline:3px solid #a94051;box-shadow:none;animation:none!important;transform:none}
+#feedback.answerWrong29{color:#8c2d42;font-weight:800;text-shadow:none}
+#feedback.answerCorrect29{color:#257344;font-weight:800}

@@ -23,6 +23,7 @@ jobs:
           grep -q 'Flæskedyret' game-config.js
           grep -q 'Aksi baksi' game-config.js
           node --check game.js
+          node tests/answers.test.cjs
           node --check game-effects.js
           node --check game-intro.js
           grep -q 'heroThumb' game-intro.js

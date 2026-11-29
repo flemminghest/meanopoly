@@ -1,0 +1,24 @@
+'use strict';
+const vm=require('node:vm'),fs=require('node:fs'),assert=require('node:assert/strict');
+const config=fs.readFileSync('game-config.js','utf8'),game=fs.readFileSync('game.js','utf8');
+function node(){const classes=new Set();return {children:[],hidden:false,disabled:false,textContent:'',classList:{add(...a){a.forEach(x=>classes.add(x))},remove(...a){a.forEach(x=>classes.delete(x))},contains(x){return classes.has(x)}},append(n){this.children.push(n)},replaceChildren(){this.children=[]},get firstElementChild(){return this.children[0]},setAttribute(){},focus(){},addEventListener(){}}}
+async function simulate(select){
+ const nodes=new Map(),$=id=>{if(!nodes.has(id))nodes.set(id,node());return nodes.get(id)};
+ const events=[],noop=()=>{},asyncNoop=async()=>{};
+ const E=new Proxy({correctCelebration:async()=>events.push('win'),victory:async()=>events.push('finalwin'),modalBurst:kind=>events.push('burst:'+kind)}, {get:(t,p)=>t[p]||asyncNoop});
+ const A=new Proxy({answer:ok=>events.push('answer:'+ok)}, {get:(t,p)=>t[p]||noop});
+ const ctx=vm.createContext({$,GameEffects:E,GameAudio:A,document:{hidden:false,createElement:node,addEventListener:noop},window:{MeaIntro:cb=>cb()},setTimeout:()=>0,clearTimeout:noop,console});
+ vm.runInContext(config+'\nthis.routeForTest=stops;',ctx);vm.runInContext(game,ctx);
+ const route=ctx.routeForTest;let expectedScore=0;
+ for(let i=0;i<route.length;i++){
+  const stop=route[i],choice=select(stop,i),correct=choice===stop.correct;expectedScore+=Number(correct);
+  await $('roll').onclick();assert.equal($('question').textContent,stop.q);
+  const btn=$('answers').children[choice];events.length=0;const pending=btn.onclick();
+  assert.equal(btn.classList.contains('correct'),correct);assert.equal(btn.classList.contains('incorrect'),!correct);
+  assert.equal($('feedback').textContent,correct?'★ Rigtigt! ★':'Ikke helt rigtigt. Det rigtige svar er: '+stop.a[stop.correct]);
+  await pending;assert.equal(events.includes('answer:true'),correct);assert.equal(events.includes('answer:false'),!correct);assert.equal(events.includes('win'),correct);assert.equal(events.includes('burst:answer'),correct);
+ }
+ assert.equal($('question').textContent,'Du fik '+expectedScore+' af '+route.length+' rigtige!');
+ assert.equal(events.includes('finalwin'),expectedScore===route.length);
+}
+(async()=>{for(let i=0;i<3;i++)await simulate(()=>i);await simulate(s=>s.correct);await simulate(s=>(s.correct+1)%3);console.log('PASS: all 15 answer options, perfect and zero-score games');})().catch(e=>{console.error(e);process.exitCode=1});
