@@ -25,7 +25,7 @@
   }catch(e){fail(e)}
  }
  function openQuestion(stop){
-  phase='question';modal.classList.remove('closing','victory');$('counter').textContent='Spørgsmål '+(turn+1)+' af '+route.length;$('heading').textContent='Spørg Mea';$('theme').textContent=(stop.icon||'✦')+' '+stop.name;$('question').textContent=stop.q;$('feedback').textContent='';$('feedback').classList.remove('answerCorrect29','answerWrong29');answers.replaceChildren();
+  phase='question';modal.classList.remove('closing','victory');$('counter').textContent='Spørgsmål '+(turn+1)+' af '+route.length;$('heading').textContent='Spørg Mea';$('theme').textContent=(stop.icon||'✦')+' '+stop.name;$('question').textContent=stop.q;E.questionArt(stop);$('feedback').textContent='';$('feedback').classList.remove('answerCorrect29','answerWrong29');answers.replaceChildren();
   stop.a.forEach((answer,i)=>{const b=document.createElement('button');b.type='button';b.textContent='ABC'[i]+'. '+answer;b.onclick=()=>choose(stop,i,b);answers.append(b)});
   E.clearModalFx();modal.hidden=false;A.questionTheme();E.modalBurst('open');setTimeout(()=>{if(phase==='question')A.voice('hey')},900);
   setTimeout(()=>{if(phase==='question')answers.firstElementChild?.focus({preventScroll:true})},650);scheduleIdle()
@@ -41,7 +41,7 @@
  }
  async function finale(){
   phase='victory';stopIdle();$('status').textContent='Alle fem spørgsmål er besvaret!';rollButton.disabled=true;rollButton.textContent='Gennemført!';if(score===route.length)await E.victory(pos);else{E.gesture(true);await E.wait(1000);E.stopGesture()}
-  $('counter').textContent=route.length+' af '+route.length+' spørgsmål besvaret';$('heading').textContent='MeaNopoli';$('theme').textContent=score===route.length?'🏆':'💗';$('question').textContent='Du fik '+score+' af '+route.length+' rigtige!';$('feedback').classList.remove('answerCorrect29','answerWrong29');$('feedback').textContent=score===route.length?'Fantastisk! Alle svar var rigtige!':'Tak for spillet! ♥';answers.replaceChildren();
+  $('counter').textContent=route.length+' af '+route.length+' spørgsmål besvaret';$('heading').textContent='MeaNopoli';$('theme').textContent=score===route.length?'🏆':'💗';E.questionArt(null);$('question').textContent='Du fik '+score+' af '+route.length+' rigtige!';$('feedback').classList.remove('answerCorrect29','answerWrong29');$('feedback').textContent=score===route.length?'Fantastisk! Alle svar var rigtige!':'Tak for spillet! ♥';answers.replaceChildren();
   const replay=document.createElement('button');replay.type='button';replay.textContent='Spil igen ✨';replay.onclick=restart;answers.append(replay);modal.classList.add('victory');modal.hidden=false;A.voice('thank you');if(score===route.length)E.modalBurst('victory');phase='finished';setTimeout(()=>{if(phase==='finished')replay.focus({preventScroll:true})},600)
  }
  function restart(){if(phase!=='finished')return;stopIdle();A.stopVoice();A.click();modal.hidden=true;modal.classList.remove('victory','closing');turn=0;pos=0;score=0;started=false;E.reset();E.position(0,false);progress();phase='ready';$('status').textContent='Klar til en ny magisk omgang?';rollButton.textContent='Rul med Tha ternings';rollButton.disabled=false;rollButton.focus({preventScroll:true});scheduleIdle()}

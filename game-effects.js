@@ -7,6 +7,7 @@ const GameEffects=(()=>{
  const finalAngles=[[0,0],[0,-90],[0,180],[0,90],[-90,0],[90,0]];
  const finalTransform=n=>{const [x,y]=finalAngles[n-1];return 'rotateX('+x+'deg) rotateY('+y+'deg) rotateZ(0deg)'};
  let blinkTimer,blinkRestore,gestureTimer,gestureActive=false,activeParticles=0,shadow=null,modalFx=null,walkCanvas=null,walkContext=null,walkFrames=null,walkRaf=0,blinkSequence=0;
+ const walkMs=900, nugShapes=['ball','bell','boot','bone'];
  const wait=ms=>sleep(reduced?Math.min(ms,180):ms);
  const put=(e,x,y)=>{e.style.left=x/8.5+'%';e.style.top=y/8.5+'%'};
  const add=(tag,cls,x,y,parent=board)=>{const e=document.createElement(tag);e.className=cls;if(x!=null)put(e,x,y);parent.append(e);return e};
@@ -20,6 +21,11 @@ const GameEffects=(()=>{
   [[29,24],[72,26],[31,69],[71,65],[45,23],[57,70]].forEach(([x,y],i)=>{const p=add('i','',x*8.5,y*8.5,ambient);p.textContent=i%2?'·':'✧';p.style.animationDelay=(i*.91)+'s'});
   prepareWalkArt();scheduleBlink(650);decorateQuestionFrame();
   // Preserve approved original sprite; do not substitute a procedural character.
+ }
+ function questionArt(stop){
+  let row=$('nuggetQuestionArt');
+  if(!row){row=document.createElement('div');row.id='nuggetQuestionArt';row.className='nuggetQuestionArt';row.setAttribute('role','img');row.setAttribute('aria-label','Fire gyldne nuggets: en rund, en klokkeformet, en støvleformet og en sløjfeformet.');$('question').after(row);for(const shape of nugShapes){const item=document.createElement('span');item.className='nuggetPreview nugShape-'+shape;row.append(item)}}
+  row.hidden=stop?.illustration!=='nuggets';
  }
  function decorateQuestionFrame(){
   const panel=$('modal').querySelector('.panel');if(!panel)return;
@@ -72,8 +78,8 @@ const GameEffects=(()=>{
   function draw(now){
    if(!pawn.classList.contains('walking18')){stopWalkArt();return}
    if(now-lastDraw<30){walkRaf=requestAnimationFrame(draw);return}lastDraw=now;
-   const elapsed=Math.max(0,now-start),phase=Math.sin(elapsed/800*Math.PI*2);
-   const fade=Math.min(1,elapsed/95,Math.max(0,(1200-elapsed)/150));
+   const elapsed=Math.max(0,now-start),phase=Math.sin(elapsed/600*Math.PI*2);
+   const fade=Math.min(1,elapsed/95,Math.max(0,(walkMs-elapsed)/120));
    const stride=phase*fade,source=frameData[$('meaSprite').src===blinkArt?1:0].data,dest=out.data;
    dest.set(source);
    for(const [x,y,l,r] of weights){
@@ -127,14 +133,14 @@ const GameEffects=(()=>{
  function animate(e,frames,duration){if(!reduced&&typeof e.animate==='function'){const a=e.animate(frames,{duration,easing:'linear',fill:'none'});a.finished.catch(()=>{});return a}return null}
  async function roll(n){
   die.classList.remove('landed16','result');die.classList.add('tumbling17');cube.classList.remove('landed');$('dieLabel').hidden=true;
-  const [x,y]=finalAngles[n-1],end='rotateX('+(1440+x)+'deg) rotateY('+(2160+y)+'deg) rotateZ(720deg)';
-  const frames=[{transform:getComputedStyle(cube).transform,offset:0},{transform:'rotateX(480deg) rotateY(780deg) rotateZ(175deg)',offset:.22},{transform:'rotateX(1050deg) rotateY(1580deg) rotateZ(490deg)',offset:.55},{transform:'rotateX('+(1420+x)+'deg) rotateY('+(2130+y)+'deg) rotateZ(710deg)',offset:.88},{transform:end,offset:1}];
+  const [x,y]=finalAngles[n-1],end='rotateX('+(2160+x)+'deg) rotateY('+(3600+y)+'deg) rotateZ(1080deg)';
+  const frames=[{transform:cube.style.transform||'rotateX(-15deg) rotateY(20deg) rotateZ(0deg)',offset:0},{transform:'rotateX(800deg) rotateY(1320deg) rotateZ(390deg)',offset:.22},{transform:'rotateX(1680deg) rotateY(2780deg) rotateZ(840deg)',offset:.55},{transform:'rotateX('+(2140+x)+'deg) rotateY('+(3570+y)+'deg) rotateZ(1070deg)',offset:.88},{transform:end,offset:1}];
   const a=animate(cube,frames,1950),b=animate(die,[{transform:'translateY(0) scale(1)'},{transform:'translateY(-36px) rotate(-5deg) scale(1.07)',offset:.14},{transform:'translateY(0) scale(1.05,.92)',offset:.27},{transform:'translateY(-26px) rotate(4deg)',offset:.40},{transform:'translateY(0) scale(1.07,.91)',offset:.53},{transform:'translateY(-15px)',offset:.68},{transform:'translateY(0) scale(1.04,.96)',offset:.79},{transform:'translateY(-6px)',offset:.9},{transform:'translateY(0) scale(1)'}],1950);
   const rattles=[0,70,145,230,320,425,540,665,800,950,1115,1290,1485,1690,1870];const timers=reduced?[]:rattles.map(t=>setTimeout(GameAudio.diceRattle,t));
   if(!a&&!reduced)cube.classList.add('rolling');
   try{await wait(1950)}finally{timers.forEach(clearTimeout);a?.cancel();b?.cancel();cube.classList.remove('rolling');die.classList.remove('tumbling17')}
   [...cube.children].forEach(f=>f.classList.toggle('resultFace22',Number(f.dataset.n)===n));
-  cube.style.transform=finalTransform(n);cube.classList.add('landed');die.classList.add('landed16');fresh(die,'result');$('dieLabel').textContent=n+' øjne';$('dieLabel').hidden=false;
+  cube.style.transition='none';cube.style.transform=finalTransform(n);void cube.offsetWidth;cube.style.transition='';cube.classList.add('landed');die.classList.add('landed16');fresh(die,'result');$('dieLabel').textContent=n+' øjne';$('dieLabel').hidden=false;
   for(let i=0;i<(reduced?3:12);i++){const e=add('span','die-star',null,null,die);e.textContent=i%2?'✦':'★';let ang=i*Math.PI*2/12,r=43+Math.random()*35;e.style.setProperty('--dx',Math.cos(ang)*r+'px');e.style.setProperty('--dy',Math.sin(ang)*r+'px');e.style.animationDelay=(i%4)*55+'ms';remove(e,1800)}
   GameAudio.diceResult();
  }
@@ -143,22 +149,22 @@ const GameEffects=(()=>{
  async function hop(from,to,j){
   const [ox,oy]=xy[from],[x,y]=xy[to],direction=x<ox?-1:x>ox?1:y<oy?-1:1;
   pawn.classList.remove('hop','settle17','walkBrake18');pawn.style.setProperty('--walk-dir',String(direction));
-  fresh(pawn,'walkReady18');await wait(180);pawn.classList.remove('walkReady18');
+  fresh(pawn,'walkReady18');await wait(140);pawn.classList.remove('walkReady18');
   fresh(pawn,'walking18');if(shadow)fresh(shadow,'walking18');startWalkArt(direction);
   pawnPlace(x,y);$('glow').classList.remove('on');
-  const steps=[200,600,1000],timers=reduced?[]:steps.map((t,k)=>setTimeout(()=>{
+  const steps=[150,450,750],timers=reduced?[]:steps.map((t,k)=>setTimeout(()=>{
    GameAudio.footstep(j*3+k);
    if(k===1&&j%2===0)blinkOnce(Math.random()<.18);
-   const p=t/1200,eased=p*p*(3-2*p),fx=ox+(x-ox)*eased,fy=oy+(y-oy)*eased;
+   const p=t/walkMs,eased=p*p*(3-2*p),fx=ox+(x-ox)*eased,fy=oy+(y-oy)*eased;
    const step=add('span','stepSpark18',fx,fy);step.textContent=k%2?'·':'✦';step.setAttribute('aria-hidden','true');remove(step,480);
   },t));
-  try{await wait(1200)}finally{timers.forEach(clearTimeout);stopWalkArt();pawn.classList.remove('walking18');shadow?.classList.remove('walking18')}
+  try{await wait(walkMs)}finally{timers.forEach(clearTimeout);stopWalkArt();pawn.classList.remove('walking18');shadow?.classList.remove('walking18')}
   position(to);fresh(pawn,'walkBrake18');tilePulse(x,y);trail(x,y);ring(x,y);burst(x,y,['✦','·','★'],8);GameAudio.hopImpact(j);GameAudio.pass();
-  await wait(260);pawn.classList.remove('walkBrake18');
+  await wait(200);pawn.classList.remove('walkBrake18');
  }
  async function nuggets(){
   banner('NUGGETREGN!');GameAudio.questionSound();
-  const jobs=Array.from({length:reduced?12:34},(_,i)=>(async()=>{await wait(i*67+Math.random()*35);const x=45+Math.random()*755,y=100+Math.random()*675,fall=660+Math.random()*280,e=add('div','nug',x,y);e.style.setProperty('--fall',fall+'ms');e.style.setProperty('--rot',(-165+Math.random()*330)+'deg');e.style.setProperty('--size',(4.7+Math.random()*4.1)+'%');GameAudio.nugFall();await wait(fall);e.classList.add('rest');GameAudio.nugLand(i);burst(x,y,['✦','·'],3);await wait(760+Math.random()*720);e.classList.remove('rest');e.classList.add('vanish');GameAudio.nugPoof();burst(x,y,['✦','·','✨'],7);
+  const jobs=Array.from({length:reduced?12:34},(_,i)=>(async()=>{await wait(i*67+Math.random()*35);const x=45+Math.random()*755,y=100+Math.random()*675,fall=660+Math.random()*280,e=add('div','nug nugShape-'+nugShapes[i%nugShapes.length],x,y);e.style.setProperty('--fall',fall+'ms');e.style.setProperty('--rot',(-165+Math.random()*330)+'deg');e.style.setProperty('--size',(4.7+Math.random()*4.1)+'%');GameAudio.nugFall();await wait(fall);e.classList.add('rest');GameAudio.nugLand(i);burst(x,y,['✦','·'],3);await wait(760+Math.random()*720);e.classList.remove('rest');e.classList.add('vanish');GameAudio.nugPoof();burst(x,y,['✦','·','✨'],7);
   for(let k=0;k<(reduced?1:3);k++){const p=add('span','steam',x+(Math.random()-.5)*32,y+(Math.random()-.5)*24);p.style.setProperty('--puff',(4+Math.random()*5)+'%');p.style.setProperty('--px',(-38+Math.random()*76)+'px');p.style.animationDelay=k*50+'ms';remove(p,1050)}await wait(760);e.remove()})());await Promise.all(jobs);await wait(350)
  }
  async function landing(pos,stop){
@@ -172,5 +178,5 @@ const GameEffects=(()=>{
  }
  function confetti(){for(let i=0;i<(reduced?10:65);i++){const e=add('i','confetti15');e.style.left=Math.random()*100+'%';e.style.setProperty('--c',['#ff79ac','#ffd252','#a9e8bd','#b9a0ff','#7acdec'][i%5]);e.style.setProperty('--drift',(Math.random()*160-80)+'px');e.style.animationDelay=Math.random()*.8+'s';e.style.animationDuration=(2.4+Math.random()*1.4)+'s';remove(e,4900)}}
  async function victory(pos){const [x,y]=xy[pos];board.style.setProperty('--camera-x',x/8.5+'%');board.style.setProperty('--camera-y',y/8.5+'%');board.classList.add('camera16');$('glow').classList.add('on','landing');banner('HURRA!');confetti();fresh(pawn,'victory16');GameAudio.fanfare();GameAudio.voice('laughter');for(let i=0;i<5;i++){burst(i%2?x:130+Math.random()*590,i%2?y:140+Math.random()*480,['★','💗','✦','🎉'],27);await wait(440)}pawn.classList.remove('victory16');gesture(true);await wait(1650);stopGesture();board.classList.remove('camera16');await wait(350);confetti()}
- return {init,reset,position,roll,hop,landing,burst,cheer,uncheer,gesture,stopGesture,bubble,confetti,victory,wait,finalTransform,modalBurst,clearModalFx,correctCelebration};
+ return {init,reset,position,roll,hop,landing,questionArt,burst,cheer,uncheer,gesture,stopGesture,bubble,confetti,victory,wait,finalTransform,modalBurst,clearModalFx,correctCelebration};
 })();
