@@ -205,18 +205,57 @@ const GameEffects=(()=>{
  }
  function confetti(){for(let i=0;i<(reduced?10:65);i++){const e=add('i','confetti15');e.style.left=Math.random()*100+'%';e.style.setProperty('--c',['#ff79ac','#ffd252','#a9e8bd','#b9a0ff','#7acdec'][i%5]);e.style.setProperty('--drift',(Math.random()*160-80)+'px');e.style.animationDelay=Math.random()*.8+'s';e.style.animationDuration=(2.4+Math.random()*1.4)+'s';remove(e,4900)}}
  function finaleFocus(pos,on){const [x,y]=xy[pos];board.style.setProperty('--camera-x',x/8.5+'%');board.style.setProperty('--camera-y',y/8.5+'%');board.classList.toggle('camera16',on);$('glow').classList.toggle('on',on);if(on){ring(x,y);tilePulse(x,y,true)}}
- let scoreStage=null,scoreSprite=null,scoreEmote=null,scoreBlinkTimer=null,scoreMoodName='wait';
+ let scoreStage=null,scoreSprite=null,scoreEmote=null,scoreBlinkTimer=null,scoreMoodName='wait',scoreCanvas=null,scoreRaf=0,scoreMotionStart=0;
  function endScoreStage(){
-  clearTimeout(scoreBlinkTimer);scoreBlinkTimer=null;scoreStage?.remove();scoreStage=null;scoreSprite=null;scoreEmote=null;
+  clearTimeout(scoreBlinkTimer);scoreBlinkTimer=null;if(scoreRaf)cancelAnimationFrame(scoreRaf);scoreRaf=0;scoreCanvas=null;scoreStage?.remove();scoreStage=null;scoreSprite=null;scoreEmote=null;
   board.classList.remove('finalStage41');const m=$('modal');m.classList.remove('finalStage41','moodWait41','moodRight41','moodWrong41','moodWin41','moodLoss41','finalResult41');$('question').classList.remove('finalResultPop41');
+ }
+ // Animate small regions of the approved sprite; the feet and base are not deformed.
+ function startScoreMotion(){
+  if(reduced||!scoreSprite||!walkFrames||typeof requestAnimationFrame!=='function')return;
+  const {frameData,w,h}=walkFrames;
+  const cv=add('canvas','scoreSprite41 scoreCanvas45',null,null,scoreStage);cv.width=w;cv.height=h;
+  cv.setAttribute('aria-hidden','true');const cx=cv.getContext('2d');if(!cx){cv.remove();return}
+  const out=cx.createImageData(w,h),weights=[];
+  const smooth=v=>Math.max(0,Math.min(1,v))**2*(3-2*Math.max(0,Math.min(1,v)));
+  const region=(x,y,mx,my,sx,sy)=>Math.exp(-2*((x-mx)/sx)**2-2*((y-my)/sy)**2);
+  for(let y=0;y<Math.floor(h*.70);y++)for(let x=0;x<w;x++){
+   const nx=x/w,ny=y/h,edge=smooth(nx/.10)*smooth((1-nx)/.10)*smooth((.70-ny)/.12);
+   const head=edge*region(nx,ny,.50,.23,.55,.34);
+   const hair=edge*(region(nx,ny,.18,.32,.20,.30)+region(nx,ny,.85,.29,.19,.27));
+   const arm=edge*region(nx,ny,.33,.50,.22,.24);
+   if(head+hair+arm>.012)weights.push([x,y,head,hair,arm]);
+  }
+  scoreCanvas=cv;let last=-Infinity;
+  function frame(now){
+   if(!scoreStage||scoreCanvas!==cv)return;
+   if(now-last<42){scoreRaf=requestAnimationFrame(frame);return}last=now;
+   const t=(now-scoreMotionStart)/1000,joy=scoreMoodName==='right'||scoreMoodName==='win',sad=scoreMoodName==='wrong'||scoreMoodName==='loss';
+   const sway=Math.sin(t*(joy?8:3)),breath=Math.sin(t*2.6),nod=sad?Math.sin(t*3.5)*.65+.35:Math.sin(t*4);
+   const src=frameData[scoreSprite.src===blinkArt?1:0].data,dst=out.data;dst.set(src);
+   for(const [x,y,head,hair,arm] of weights){
+    const dx=(head*sway*(joy?2.6:1.5)+hair*Math.sin(t*5-1.1)*2+arm*sway*(joy?4:1.1))*w/164;
+    const dy=(head*nod*(sad?2.8:1.4)+hair*breath*1.6+arm*breath*(joy?5:1.2))*h/351;
+    const sx=Math.max(0,Math.min(w-1,x-dx)),sy=Math.max(0,Math.min(h-1,y-dy)),x0=Math.floor(sx),y0=Math.floor(sy),x1=Math.min(w-1,x0+1),y1=Math.min(h-1,y0+1),u=sx-x0,v=sy-y0;
+    const i=(y*w+x)*4,p=(y0*w+x0)*4,q=(y0*w+x1)*4,r=(y1*w+x0)*4,z=(y1*w+x1)*4;
+    for(let k=0;k<4;k++)dst[i+k]=(src[p+k]*(1-u)+src[q+k]*u)*(1-v)+(src[r+k]*(1-u)+src[z+k]*u)*v;
+   }
+   cx.putImageData(out,0,0);scoreSprite.classList.add('scoreMotionSource45');scoreRaf=requestAnimationFrame(frame);
+  }
+  scoreMotionStart=performance.now();scoreRaf=requestAnimationFrame(frame);
+ }
+ function enableScoreClick(handler){
+  if(!scoreStage)return;
+  scoreStage.classList.add('scoreClickable45');scoreStage.removeAttribute('aria-hidden');scoreStage.setAttribute('role','button');scoreStage.setAttribute('tabindex','0');scoreStage.setAttribute('aria-label','Klik på Mea og hør hende reagere');
+  scoreStage.onclick=handler;scoreStage.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();handler()}};
  }
  function stageBlink(){
   clearTimeout(scoreBlinkTimer);
   if(!scoreSprite)return;
   scoreBlinkTimer=setTimeout(()=>{
    if(!scoreSprite)return;
-   if(scoreMoodName==='wait'||scoreMoodName==='loss'||scoreMoodName==='wrong'){scoreSprite.src=blinkArt;scoreBlinkTimer=setTimeout(()=>{if(scoreSprite){scoreSprite.src=openArt;stageBlink()}},150)}
-   else stageBlink();
+   if(document.hidden){stageBlink();return}
+   scoreSprite.src=blinkArt;scoreBlinkTimer=setTimeout(()=>{if(scoreSprite){scoreSprite.src=openArt;stageBlink()}},150);
   },2200+Math.random()*1600);
  }
  function startScoreStage(){
@@ -225,7 +264,7 @@ const GameEffects=(()=>{
   const halo=add('div','scoreHalo41',null,null,scoreStage);
   scoreSprite=add('img','scoreSprite41',null,null,scoreStage);scoreSprite.alt='';scoreSprite.src=openArt;
   scoreEmote=add('span','scoreEmote43',null,null,scoreStage);scoreEmote.setAttribute('aria-hidden','true');
-  scoreMood('wait');
+  scoreMood('wait');startScoreMotion();
  }
  function scoreMood(mood){
   if(!scoreStage||!scoreSprite)return;
@@ -234,9 +273,10 @@ const GameEffects=(()=>{
   const names={wait:'Wait',right:'Right',wrong:'Wrong',win:'Win',loss:'Loss'};
   m.classList.add('mood'+names[mood]+'41');
   clearTimeout(scoreBlinkTimer);
-  scoreSprite.src=mood==='right'||mood==='win'?waveArt:mood==='wrong'||mood==='loss'?blinkArt:openArt;
+  scoreSprite.src=openArt;scoreMotionStart=performance.now();
+  if(mood==='wrong'||mood==='loss'){scoreSprite.src=blinkArt;scoreBlinkTimer=setTimeout(()=>{if(scoreSprite){scoreSprite.src=openArt;stageBlink()}},220)}
   if(scoreEmote){scoreEmote.textContent={wait:'',right:'✦',wrong:'💧',win:'★',loss:'💧'}[mood];fresh(scoreEmote,'emotePop43')}
-  fresh(scoreStage,'react41');stageBlink();
+  fresh(scoreStage,'react41');if(mood!=='wrong'&&mood!=='loss')stageBlink();
  }
  function finalScoreReveal(){
   $('modal').classList.add('finalResult41');$('question').classList.remove('scorePop36');fresh($('question'),'finalResultPop41');
@@ -253,5 +293,5 @@ const GameEffects=(()=>{
   }await wait(850)
  }
  async function victory(pos,quiet=false){const [x,y]=xy[pos];board.style.setProperty('--camera-x',x/8.5+'%');board.style.setProperty('--camera-y',y/8.5+'%');board.classList.add('camera16');$('glow').classList.add('on','landing');banner('HURRA!');confetti();fresh(pawn,'victory16');if(!quiet){GameAudio.fanfare();GameAudio.voice('laughter')}for(let i=0;i<5;i++){burst(i%2?x:130+Math.random()*590,i%2?y:140+Math.random()*480,['★','💗','✦','🎉'],27);await wait(440)}pawn.classList.remove('victory16');gesture(true);await wait(1650);stopGesture();board.classList.remove('camera16');await wait(350);confetti()}
- return {init,reset,position,roll,hop,landing,questionArt,burst,cheer,uncheer,gesture,stopGesture,bubble,confetti,victory,wait,finalTransform,modalBurst,clearModalFx,correctCelebration,finaleFocus,scorePulse,startScoreStage,endScoreStage,scoreMood,finalScoreReveal,crownCheer,candyFireworks};
+ return {init,reset,position,roll,hop,landing,questionArt,burst,cheer,uncheer,gesture,stopGesture,bubble,confetti,victory,wait,finalTransform,modalBurst,clearModalFx,correctCelebration,finaleFocus,scorePulse,startScoreStage,endScoreStage,enableScoreClick,scoreMood,finalScoreReveal,crownCheer,candyFireworks};
 })();

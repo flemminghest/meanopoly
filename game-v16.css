@@ -451,3 +451,15 @@
 @keyframes meaWin43{0%,100%{transform:rotate(-5deg)}24%{transform:translateY(-17%) rotate(9deg)}48%{transform:translateY(0) rotate(-7deg)}73%{transform:translateY(-10%) rotate(7deg)}}
 @keyframes meaLoss43{0%,100%{transform:rotate(-9deg) translateY(5%)}45%{transform:rotate(-4deg) translateY(3%)}60%{transform:rotate(-7deg) translateY(5%)}}
 @media(prefers-reduced-motion:reduce){.scoreEmote43.emotePop43{animation:none!important;opacity:1}.modal.finalStage41 .scoreSprite41{animation:none!important}}
+
+/* The original character remains the only artwork; click reactions and local motion. */
+.board .pawn.meaClickable45{pointer-events:auto;cursor:pointer;touch-action:manipulation}
+.board .pawn.meaClickable45:focus-visible .pawnArt,.scoreMea41.scoreClickable45:focus-visible{outline:3px solid #ffdc79;outline-offset:5px;border-radius:12px}
+.scoreMea41.scoreClickable45{pointer-events:auto;cursor:pointer;touch-action:manipulation}
+.scoreSprite41.scoreMotionSource45{display:none!important}
+.scoreCanvas45{object-fit:contain}
+.pawn:not(.walking18):not(.walkReady18):not(.walkBrake18):not(.arrival20):not(.cheer):not(.gentle):not(.wave):not(.idleJoy):not(.victory16) .pawnArt{animation:meaLivingIdle45 3.4s ease-in-out infinite;transform-origin:50% 96%}
+.pawn.idleJoy .pawnArt{animation:meaHello45 1.66s ease-in-out both}
+@keyframes meaLivingIdle45{0%,100%{transform:rotate(-1.5deg)}28%{transform:rotate(.8deg)}50%{transform:rotate(1.8deg)}78%{transform:rotate(-.5deg)}}
+@keyframes meaHello45{0%,100%{transform:none}16%{transform:rotate(-5deg)}35%{transform:rotate(5deg)}55%{transform:rotate(-4deg)}75%{transform:rotate(2deg)}}
+@media(prefers-reduced-motion:reduce){.pawn .pawnArt,.scoreCanvas45{animation:none!important}}
