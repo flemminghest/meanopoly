@@ -2,7 +2,7 @@
 // Audio engine: original organic synthesis and original recordings, separate buses.
 const GameAudio=(()=>{
 let muted=false,musicMuted=false,gameStarted=false,ctx=null,sfxBus=null,voiceNow=null,voiceToken=0,duckTimer=null,voiceTimer=null,lastEnd=-Infinity,pending=null,localMusicUrl=null;
-const music=$('custom'),lastVoice={},pool={},musicTracks={steelpan:'./music/steelpan-island.mp3',classic:'./music/original.mp3'},embeddedMusic=music.getAttribute('src');
+const music=$('custom'),lastVoice={},pool={},decoded=new Map(),musicTracks={steelpan:'./music/steelpan-island.mp3',classic:'./music/original.mp3'},embeddedMusic=music.getAttribute('src');
 let selectedTrack='steelpan',musicSelect=null,musicSwitch=0,musicError=null;
 function setupMusic(){
  const tools=$('load').parentElement,wrap=document.createElement('label');wrap.className='musicChoice18';wrap.textContent='Baggrundsmusik';
@@ -20,7 +20,20 @@ function selectMusic(track,customUrl=null){
  music.addEventListener('error',musicError);music.src=track==='custom'?customUrl:musicTracks[track];music.loop=true;music.volume=voiceNow?.12:.34;music.load();
  if(gameStarted&&!musicMuted)music.play().catch(()=>{});
 }
-for(const [group,urls] of Object.entries(voiceBank))pool[group]=urls.map(url=>{const a=new Audio(url);a.preload='auto';return a});
+for(const [group,urls] of Object.entries(voiceBank))pool[group]=urls.slice();
+const voicePlayer=new Audio();voicePlayer.preload='auto';
+let voiceWatchdog=null;
+function decodeVoice(url){
+ if(!decoded.has(url)){
+  const promise=Promise.resolve().then(()=>{
+   const binary=atob(url.slice(url.indexOf(',')+1)),bytes=new Uint8Array(binary.length);
+   for(let i=0;i<binary.length;i++)bytes[i]=binary.charCodeAt(i);
+   return ctx.decodeAudioData(bytes.buffer);
+  }).catch(error=>{decoded.delete(url);throw error});
+  decoded.set(url,promise);
+ }
+ return decoded.get(url);
+}
 function tone(f,d=.15,v=.09,when=0,kind='sine'){if(muted||!ctx||!sfxBus)return;let t=ctx.currentTime+when,o=ctx.createOscillator(),g=ctx.createGain();o.type=kind;o.frequency.value=f;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+.012);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(sfxBus);o.start(t);o.stop(t+d+.03)}function pan(n,d=.48,v=.035){let f=440*2**((n-69)/12);[1,2.01,3.02,4.18].forEach((h,i)=>tone(f*h,d/(1+i*.65),v/(1+i*2)))}let noiseBuffer;function noise(d=.12,v=.04,f=1000,when=0,type='bandpass',endF=f){if(muted||!ctx)return;if(!noiseBuffer){noiseBuffer=ctx.createBuffer(1,ctx.sampleRate*2,ctx.sampleRate);let a=noiseBuffer.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=Math.random()*2-1}let t=ctx.currentTime+when,b=ctx.createBufferSource(),g=ctx.createGain(),filter=ctx.createBiquadFilter();b.buffer=noiseBuffer;filter.type=type;filter.Q.value=.8;filter.frequency.setValueAtTime(f,t);filter.frequency.exponentialRampToValueAtTime(Math.max(40,endF),t+d);g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(v,t+.009);g.gain.exponentialRampToValueAtTime(.0001,t+d);b.connect(filter).connect(g).connect(sfxBus);b.start(t,Math.random()*.5);b.stop(t+d+.015)}
 function slide(from,to,d=.17,v=.05,when=0){if(muted||!ctx)return;let t=ctx.currentTime+when,o=ctx.createOscillator(),g=ctx.createGain();o.frequency.setValueAtTime(from,t);o.frequency.exponentialRampToValueAtTime(to,t+d);g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(v,t+.012);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(sfxBus);o.start(t);o.stop(t+d+.02)}
 function bell(f,d=.45,v=.055,when=0){[1,2.01,3.98].forEach((h,i)=>tone(f*h,d/(1+i*.7),v/(1+i*3),when))}
@@ -51,26 +64,46 @@ function rampMusic(value,ms=240){
 function init(){
  if(!gameStarted)gameStarted=true;music.loop=true;
  if(!ctx){try{const C=window.AudioContext||window.webkitAudioContext;if(C){ctx=new C();const compressor=ctx.createDynamicsCompressor();compressor.threshold.value=-18;compressor.knee.value=20;compressor.ratio.value=4;compressor.attack.value=.008;compressor.release.value=.16;sfxBus=ctx.createGain();sfxBus.gain.value=muted?0:.72;sfxBus.connect(compressor).connect(ctx.destination)}}catch(e){ctx=null;sfxBus=null}}
- if(ctx)ctx.resume().catch(()=>{});
+ if(ctx){ctx.resume().catch(()=>{});for(const urls of Object.values(pool))for(const url of urls)decodeVoice(url).catch(()=>{})}
  if(!musicMuted){music.volume=voiceNow?.12:.34;music.play().catch(()=>{})}
 }
 function stopVoice(){
- pending=null;clearTimeout(voiceTimer);voiceToken++;
- if(voiceNow){voiceNow.pause();voiceNow=null}
+ pending=null;clearTimeout(voiceTimer);clearTimeout(voiceWatchdog);voiceToken++;
+ if(voiceNow){voiceNow.stop();voiceNow=null}
  lastEnd=-Infinity;rampMusic(.34);
 }
 function voice(group){
  if(muted||!gameStarted||document.hidden)return;
  const now=performance.now();
- if(voiceNow||now-lastEnd<320){pending={group,expires:now+1400};if(!voiceNow){clearTimeout(voiceTimer);voiceTimer=setTimeout(flush,Math.max(0,320-(now-lastEnd)))}return}
- let a;if(group==='wrong')a=$('wrong');else{const clips=pool[group];if(!clips?.length)return;let n=Math.floor(Math.random()*clips.length);if(clips.length>1&&n===lastVoice[group])n=(n+1)%clips.length;lastVoice[group]=n;a=clips[n]}
- pending=null;clearTimeout(voiceTimer);const token=++voiceToken;voiceNow=a;a.currentTime=0;a.volume=group==='wrong'?.72:.83;rampMusic(.12,180);
- const finish=()=>{if(token!==voiceToken||voiceNow!==a)return;voiceNow=null;lastEnd=performance.now();rampMusic(.34,320);clearTimeout(voiceTimer);voiceTimer=setTimeout(flush,320)};
- a.onended=finish;a.onerror=finish;a.play().catch(finish);
+ if(voiceNow||now-lastEnd<320){pending={group,expires:now+2300};if(!voiceNow){clearTimeout(voiceTimer);voiceTimer=setTimeout(flush,Math.max(0,320-(now-lastEnd)))}return}
+ const clips=group==='wrong'?[$('wrong').getAttribute('src')]:pool[group];
+ if(!clips?.length||!clips[0])return;
+ let n=Math.floor(Math.random()*clips.length);if(clips.length>1&&n===lastVoice[group])n=(n+1)%clips.length;lastVoice[group]=n;
+ const url=clips[n];pending=null;clearTimeout(voiceTimer);
+ const token=++voiceToken,job={stop:()=>{}};voiceNow=job;rampMusic(.12,180);
+ const active=()=>token===voiceToken&&voiceNow===job&&!muted;
+ const finish=()=>{if(!active())return;clearTimeout(voiceWatchdog);job.stop();voiceNow=null;lastEnd=performance.now();rampMusic(.34,320);clearTimeout(voiceTimer);voiceTimer=setTimeout(flush,320)};
+ function fallback(error){
+  if(!active())return;
+  console.warn('Mea voice: media fallback',error);
+  voicePlayer.onended=finish;voicePlayer.onerror=finish;
+  job.stop=()=>{voicePlayer.onended=null;voicePlayer.onerror=null;voicePlayer.pause()};
+  voicePlayer.src=url;voicePlayer.volume=group==='wrong'?.72:.95;
+  voicePlayer.play().catch(error=>{console.warn('Mea voice playback blocked',error);finish()});
+ }
+ voiceWatchdog=setTimeout(finish,10000);
+ if(!ctx||!sfxBus){fallback('No Web Audio');return}
+ ctx.resume().then(()=>decodeVoice(url)).then(buffer=>{
+  if(!active())return;
+  if(ctx.state!=='running')throw Error('Audio context not running');
+  const source=ctx.createBufferSource(),gain=ctx.createGain();source.buffer=buffer;gain.gain.value=group==='wrong'?.95:1.25;source.connect(gain).connect(sfxBus);
+  job.stop=()=>{source.onended=null;try{source.stop()}catch{}source.disconnect();gain.disconnect()};
+  source.onended=finish;source.start();
+ }).catch(fallback);
 }
 function flush(){const p=pending;pending=null;if(p&&p.expires>=performance.now())voice(p.group)}
 function toggleMusic(){musicMuted=!musicMuted;$('musicMute').textContent=musicMuted?'♫ Musik fra':'♫ Musik til';$('musicMute').setAttribute('aria-pressed',String(musicMuted));if(musicMuted)music.pause();else if(gameStarted)init()}
-function toggleSfx(){muted=!muted;$('mute').textContent=muted?'🔇 Lyde fra':'🔊 Lyde til';$('mute').setAttribute('aria-pressed',String(muted));if(sfxBus&&ctx)sfxBus.gain.setTargetAtTime(muted?0:.72,ctx.currentTime,.025);if(muted)stopVoice();else if(gameStarted&&ctx)ctx.resume().catch(()=>{})}
+function toggleSfx(){muted=!muted;$('mute').textContent=muted?'🔇 Lyde fra':'🔊 Lyde til';$('mute').setAttribute('aria-pressed',String(muted));if(sfxBus&&ctx)sfxBus.gain.setTargetAtTime(muted?0:.72,ctx.currentTime,.025);if(muted)stopVoice();else if(gameStarted){init();voice('hello')}}
 function replaceMusic(file){if(!file)return;music.pause();if(localMusicUrl)URL.revokeObjectURL(localMusicUrl);localMusicUrl=URL.createObjectURL(file);if(musicSelect&&!Array.from(musicSelect.options).some(o=>o.value==='custom')){const opt=document.createElement('option');opt.value='custom';opt.textContent='Egen musik';musicSelect.append(opt)}selectMusic('custom',localMusicUrl);if(musicSelect){musicSelect.onchange=()=>{if(musicSelect.value==='custom'&&localMusicUrl)selectMusic('custom',localMusicUrl);else if(musicSelect.value==='custom')$('file').click();else selectMusic(musicSelect.value)}}}
 function click(){bell(640,.16,.025);bell(900,.14,.016,.035)}
 function pass(){bell(880,.2,.018)}
@@ -81,5 +114,10 @@ function answer(ok){if(ok){chime();bell(1319,.45,.035,.3)}else{bell(587,.28,.035
 function close(){bell(784,.24,.025);bell(523,.27,.018,.08)}
 function fanfare(){[523,659,784,1047,988,1047,1319].forEach((f,i)=>bell(f,.65,.046,i*.15));[262,330,392,523].forEach((f,i)=>bell(f,.7,.028,.25+i*.3))}
 setupMusic();
+// Recover a suspended audio context after browser focus changes or interruptions.
+function unlockAudio(){if(gameStarted&&ctx&&ctx.state!=='running')ctx.resume().catch(()=>{})}
+document.addEventListener('pointerdown',unlockAudio,{passive:true});
+document.addEventListener('keydown',unlockAudio);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)unlockAudio()});
 return {init,voice,stopVoice,toggleMusic,toggleSfx,replaceMusic,click,pass,diceRattle,diceResult,hopSound,hopImpact,footstep,land,nugFall,nugLand,nugPoof,questionSound,questionTheme,answer,close,fanfare,bell,scoreBuild,scoreTick};
 })();
