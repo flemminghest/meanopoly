@@ -26,6 +26,9 @@ jobs:
           node tests/answers.test.cjs
           node --check game-effects.js
           node --check game-intro.js
+          node --check game-audio.js
+          ! grep -q 'class="introSound"' game-intro.js
+          ! grep -q 'class="heroBoard"' game-intro.js
           grep -q 'heroThumb' game-intro.js
           grep -q 'heroWink' game-intro.js
       - uses: actions/configure-pages@v5

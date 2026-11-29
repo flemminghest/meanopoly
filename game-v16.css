@@ -301,3 +301,24 @@
 .modal:not(.victory) .panel .answers button.chosen.incorrect{background:linear-gradient(#ffe8e5,#ef9b9f)!important;color:#792d3d!important;outline:3px solid #a94051;box-shadow:none;animation:none!important;transform:none}
 #feedback.answerWrong29{color:#8c2d42;font-weight:800;text-shadow:none}
 #feedback.answerCorrect29{color:#257344;font-weight:800}
+
+/* Keep the exact same board pawn size on every square, including the top row. */
+.board .pawn,.board .pawn.upperRow{width:6.5%;transform:translate(-50%,-94%)}
+.heroIntro26 .heroPortrait,.heroIntro26.introReady .heroPortrait{height:var(--heroHeight30);--heroHeight30:min(68vh,70vw,680px);top:43%}
+.heroIntro26.introReady .heroPortrait{left:27%}
+.heroIntro26 .heroRunning .heroPortrait,.heroIntro26.heroRunning .heroPortrait{animation:heroCamera30 10s both}
+.heroIntro26.introReady .heroPortrait{animation:none!important}
+@keyframes heroCamera30{0%{opacity:0;left:50%}15%,73%{opacity:1;left:50%}100%{opacity:1;left:27%}}
+.heroIntro26 .heroFigure{animation:heroSway30 3s ease-in-out infinite}
+@keyframes heroSway30{0%,100%{transform:rotate(-.7deg)}50%{transform:rotate(.7deg)}}
+.heroBlink30{clip-path:polygon(28% 15%,75% 15%,77% 31%,28% 31%);opacity:0}
+.heroRunning .heroBlink30{animation:heroBlink30 10s both}
+@keyframes heroBlink30{0%,19%,22%,41%,44%,88%,91%,100%{opacity:0}20%,21%,42%,43%,89%,90%{opacity:1}}
+.heroIntro26.introReady .heroBlink30{animation:heroIdleBlink30 4.2s infinite}
+@keyframes heroIdleBlink30{0%,78%,83%,100%{opacity:0}80%,81%{opacity:1}}
+.introBulb30{position:absolute;display:block;width:clamp(7px,1.3vw,15px);aspect-ratio:1;border-radius:50%;transform:translate(-50%,-50%);background:#fff4af;box-shadow:0 0 8px #ffda55,0 0 18px #ffdb7b;animation:introBulb30 1.45s var(--delay) ease-in-out infinite alternate;pointer-events:none}
+.introBulb30:nth-of-type(3n){background:#ff9bd0}.introBulb30:nth-of-type(3n+1){background:#b3f6e9}
+@keyframes introBulb30{from{opacity:.55;filter:brightness(.9)}to{opacity:1;filter:brightness(1.3)}}
+.heroIntro26 .heroSign{top:43%;box-shadow:0 8px 0 #b87981,0 15px 35px #934a8066,inset 0 0 0 4px #fff9ed,0 0 45px #ffecab}
+@media(max-width:650px){.heroIntro26 .heroPortrait,.heroIntro26.introReady .heroPortrait{--heroHeight30:min(62vh,72vw,680px);top:43%}.heroIntro26.introReady .heroPortrait{left:23%}}
+@media(prefers-reduced-motion:reduce){.heroIntro26 .heroFigure,.heroIntro26 .heroBlink30,.introBulb30{animation:none!important}}

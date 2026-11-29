@@ -90,7 +90,7 @@ const GameEffects=(()=>{
  }
  function gesture(wave=true){stopGesture();gestureActive=true;if(wave){$('meaSprite').src=waveArt;fresh(pawn,'wave')}else fresh(pawn,'idleJoy');gestureTimer=setTimeout(stopGesture,1660)}
  function reset(){stopGesture();stopWalkArt();pawn.classList.remove('walking18','walkReady18','walkBrake18');clearModalFx();if(shadow)shadow.classList.remove('jumping');pawn.classList.remove('hop','anticipate','cheer','gentle','victory16','arrival20');$('glow').classList.remove('on','landing');board.classList.remove('camera16');die.classList.remove('landed16','result');cube.classList.remove('landed');cube.style.transform='rotateX(-15deg) rotateY(20deg)';$('dieLabel').hidden=true}
- function pawnPlace(x,y){pawn.classList.toggle('upperRow',y<150);put(pawn,x,y);if(shadow)put(shadow,x,y);}
+ function pawnPlace(x,y){put(pawn,x,y);if(shadow)put(shadow,x,y);}
  function position(pos,light=true){const [x,y]=xy[pos];pawnPlace(x,y);put($('glow'),x,y);$('glow').classList.toggle('on',light)}
  function burst(x,y,icons=['✦','★','✨'],count=20){
   count=Math.min(count,reduced?4:35,Math.max(0,170-activeParticles));
@@ -127,12 +127,12 @@ const GameEffects=(()=>{
  function animate(e,frames,duration){if(!reduced&&typeof e.animate==='function'){const a=e.animate(frames,{duration,easing:'linear',fill:'none'});a.finished.catch(()=>{});return a}return null}
  async function roll(n){
   die.classList.remove('landed16','result');die.classList.add('tumbling17');cube.classList.remove('landed');$('dieLabel').hidden=true;
-  const [x,y]=finalAngles[n-1],end='rotateX('+(720+x)+'deg) rotateY('+(1080+y)+'deg) rotateZ(360deg)';
-  const frames=[{transform:getComputedStyle(cube).transform,offset:0},{transform:'rotateX(235deg) rotateY(420deg) rotateZ(90deg)',offset:.22},{transform:'rotateX(510deg) rotateY(810deg) rotateZ(235deg)',offset:.55},{transform:'rotateX('+(700+x)+'deg) rotateY('+(1050+y)+'deg) rotateZ(350deg)',offset:.88},{transform:end,offset:1}];
-  const a=animate(cube,frames,3000),b=animate(die,[{transform:'translateY(0) scale(1)'},{transform:'translateY(-36px) rotate(-5deg) scale(1.07)',offset:.14},{transform:'translateY(0) scale(1.05,.92)',offset:.27},{transform:'translateY(-26px) rotate(4deg)',offset:.40},{transform:'translateY(0) scale(1.07,.91)',offset:.53},{transform:'translateY(-15px)',offset:.68},{transform:'translateY(0) scale(1.04,.96)',offset:.79},{transform:'translateY(-6px)',offset:.9},{transform:'translateY(0) scale(1)'}],3000);
-  const rattles=[0,105,225,355,490,650,820,990,1180,1370,1560,1750,1960,2180,2430,2680,2860];const timers=reduced?[]:rattles.map(t=>setTimeout(GameAudio.diceRattle,t));
+  const [x,y]=finalAngles[n-1],end='rotateX('+(1440+x)+'deg) rotateY('+(2160+y)+'deg) rotateZ(720deg)';
+  const frames=[{transform:getComputedStyle(cube).transform,offset:0},{transform:'rotateX(480deg) rotateY(780deg) rotateZ(175deg)',offset:.22},{transform:'rotateX(1050deg) rotateY(1580deg) rotateZ(490deg)',offset:.55},{transform:'rotateX('+(1420+x)+'deg) rotateY('+(2130+y)+'deg) rotateZ(710deg)',offset:.88},{transform:end,offset:1}];
+  const a=animate(cube,frames,1950),b=animate(die,[{transform:'translateY(0) scale(1)'},{transform:'translateY(-36px) rotate(-5deg) scale(1.07)',offset:.14},{transform:'translateY(0) scale(1.05,.92)',offset:.27},{transform:'translateY(-26px) rotate(4deg)',offset:.40},{transform:'translateY(0) scale(1.07,.91)',offset:.53},{transform:'translateY(-15px)',offset:.68},{transform:'translateY(0) scale(1.04,.96)',offset:.79},{transform:'translateY(-6px)',offset:.9},{transform:'translateY(0) scale(1)'}],1950);
+  const rattles=[0,70,145,230,320,425,540,665,800,950,1115,1290,1485,1690,1870];const timers=reduced?[]:rattles.map(t=>setTimeout(GameAudio.diceRattle,t));
   if(!a&&!reduced)cube.classList.add('rolling');
-  try{await wait(3000)}finally{timers.forEach(clearTimeout);a?.cancel();b?.cancel();cube.classList.remove('rolling');die.classList.remove('tumbling17')}
+  try{await wait(1950)}finally{timers.forEach(clearTimeout);a?.cancel();b?.cancel();cube.classList.remove('rolling');die.classList.remove('tumbling17')}
   [...cube.children].forEach(f=>f.classList.toggle('resultFace22',Number(f.dataset.n)===n));
   cube.style.transform=finalTransform(n);cube.classList.add('landed');die.classList.add('landed16');fresh(die,'result');$('dieLabel').textContent=n+' øjne';$('dieLabel').hidden=false;
   for(let i=0;i<(reduced?3:12);i++){const e=add('span','die-star',null,null,die);e.textContent=i%2?'✦':'★';let ang=i*Math.PI*2/12,r=43+Math.random()*35;e.style.setProperty('--dx',Math.cos(ang)*r+'px');e.style.setProperty('--dy',Math.sin(ang)*r+'px');e.style.animationDelay=(i%4)*55+'ms';remove(e,1800)}
@@ -158,7 +158,7 @@ const GameEffects=(()=>{
  }
  async function nuggets(){
   banner('NUGGETREGN!');GameAudio.questionSound();
-  const jobs=Array.from({length:reduced?12:34},(_,i)=>(async()=>{await wait(i*67+Math.random()*35);const x=45+Math.random()*755,y=100+Math.random()*675,fall=660+Math.random()*280,e=add('div','nug',x,y);e.style.setProperty('--fall',fall+'ms');e.style.setProperty('--rot',(-165+Math.random()*330)+'deg');e.style.setProperty('--size',(4.7+Math.random()*4.1)+'%');GameAudio.nugFall();await wait(fall);e.classList.add('rest');GameAudio.nugLand();burst(x,y,['✦','·'],3);await wait(760+Math.random()*720);e.classList.remove('rest');e.classList.add('vanish');GameAudio.nugPoof();burst(x,y,['✦','·','✨'],7);
+  const jobs=Array.from({length:reduced?12:34},(_,i)=>(async()=>{await wait(i*67+Math.random()*35);const x=45+Math.random()*755,y=100+Math.random()*675,fall=660+Math.random()*280,e=add('div','nug',x,y);e.style.setProperty('--fall',fall+'ms');e.style.setProperty('--rot',(-165+Math.random()*330)+'deg');e.style.setProperty('--size',(4.7+Math.random()*4.1)+'%');GameAudio.nugFall();await wait(fall);e.classList.add('rest');GameAudio.nugLand(i);burst(x,y,['✦','·'],3);await wait(760+Math.random()*720);e.classList.remove('rest');e.classList.add('vanish');GameAudio.nugPoof();burst(x,y,['✦','·','✨'],7);
   for(let k=0;k<(reduced?1:3);k++){const p=add('span','steam',x+(Math.random()-.5)*32,y+(Math.random()-.5)*24);p.style.setProperty('--puff',(4+Math.random()*5)+'%');p.style.setProperty('--px',(-38+Math.random()*76)+'px');p.style.animationDelay=k*50+'ms';remove(p,1050)}await wait(760);e.remove()})());await Promise.all(jobs);await wait(350)
  }
  async function landing(pos,stop){

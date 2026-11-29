@@ -28,7 +28,7 @@ function hopPitch(j){return [360,405,455,405,510,455][j%6]}
 function hopSound(j){let f=hopPitch(j);noise(.15,.032,1200,0,'bandpass',2700);slide(f*.77,f*1.35,.19,.068)}
 function footstep(j){const f=[192,215,204,228,200,219][j%6];noise(.065,.025,660+(j%3)*160,0,'lowpass',230);slide(f*1.2,f,.075,.019);bell(520+(j%4)*40,.12,.012,.012)}
 function hopImpact(j){let f=hopPitch(j);noise(.09,.047,560,0,'lowpass',260);bell(f*.8,.15,.038,.025)}
-function nugLand(){let f=120+Math.random()*110;noise(.09,.055,650,0,'lowpass',300);slide(f*1.3,f,.09,.035);noise(.065,.025,2600,.02,'bandpass',1400)}
+function nugLand(index=0){const f=155+(index%7)*19;noise(.13,.13,850,0,'lowpass',210);slide(f*1.85,f,.14,.12);noise(.09,.048,2400,.015,'bandpass',780);tone(f*2,.13,.04,.035)}
 function nugPoof(){noise(.32,.035,1600,0,'bandpass',420);slide(310+Math.random()*130,155,.13,.022);bell(700+Math.random()*300,.22,.018,.055)}
 function questionSound(){noise(.24,.06,850,0,'bandpass',4000);[523.25,659.25,783.99,1046.5,1318.5].forEach((f,i)=>bell(f,.55,.055,i*.075));[784,988,1175].forEach((f,i)=>bell(f,.32,.026,.42+i*.12))}
 // Dedicated original candy-quiz motif; separate from nugget and landing sounds.
@@ -70,7 +70,7 @@ function toggleSfx(){muted=!muted;$('mute').textContent=muted?'ðŸ”‡ Lyde fra':'ð
 function replaceMusic(file){if(!file)return;music.pause();if(localMusicUrl)URL.revokeObjectURL(localMusicUrl);localMusicUrl=URL.createObjectURL(file);if(musicSelect&&!Array.from(musicSelect.options).some(o=>o.value==='custom')){const opt=document.createElement('option');opt.value='custom';opt.textContent='Egen musik';musicSelect.append(opt)}selectMusic('custom',localMusicUrl);if(musicSelect){musicSelect.onchange=()=>{if(musicSelect.value==='custom'&&localMusicUrl)selectMusic('custom',localMusicUrl);else if(musicSelect.value==='custom')$('file').click();else selectMusic(musicSelect.value)}}}
 function click(){bell(640,.16,.025);bell(900,.14,.016,.035)}
 function pass(){bell(880,.2,.018)}
-function diceResult(){[523,659,784,1047,1319].forEach((f,i)=>bell(f,.48,.045,i*.085))}
+function diceResult(){noise(.10,.10,900,0,'lowpass',250);slide(260,105,.14,.09);[523,659,784,1047,1319].forEach((f,i)=>bell(f,.55,.095,.045+i*.065));[523,784,1047].forEach(f=>bell(f,.65,.04,.38))}
 function land(){[440,660,880,1175].forEach((f,i)=>bell(f,.4,.035,i*.095))}
 function nugFall(){noise(.19,.018,2100,0,'bandpass',550);slide(760,360,.2,.018)}
 function answer(ok){if(ok){chime();bell(1319,.45,.035,.3)}else{bell(587,.28,.035);bell(784,.3,.025,.12)}}
