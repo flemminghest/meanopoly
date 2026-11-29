@@ -31,10 +31,11 @@ jobs:
           ! grep -q 'class="heroBoard"' game-intro.js
           grep -q 'heroThumb' game-intro.js
           grep -q 'heroWink' game-intro.js
-      - name: Refresh game asset URLs for this release
+      - name: Verify release entry file
         run: |
-          sed -i 's/?v=3\.0/?v=3.1/g' index.html
-          cp index.html spil-31.html
+          test -s spil-31.html
+          cmp index.html spil-31.html
+          grep -q 'game.js?v=3.1' spil-31.html
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
