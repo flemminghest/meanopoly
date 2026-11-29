@@ -14,7 +14,7 @@ async function simulate(select){
  const route=ctx.routeForTest;let expectedScore=0;assert.equal($('roll').disabled,true);await $('roll').onclick();assert.equal(rolls.length,0);await $('introFull').onclick();assert.ok(doc.fullscreenElement);await $('full').onclick();assert.equal(doc.fullscreenElement,null);startIntro();assert.equal($('roll').disabled,false);
  for(let i=0;i<route.length;i++){
   const stop=route[i],choice=select(stop,i),correct=choice===stop.correct;expectedScore+=Number(correct);
-  await $('roll').onclick();assert.equal($('question').textContent,stop.q);assert.equal(art.at(-1),stop.illustration||null);assert.deepEqual($('answers').children.map(b=>b.textContent),Array.from(stop.a,(a,j)=>(j+1)+'. '+a));assert.equal($('heading').textContent,'Spørg Mea');
+  await $('roll').onclick();assert.equal($('question').textContent,stop.q);assert.equal(art.at(-1),stop.illustration||null);assert.deepEqual($('answers').children.map(b=>b.textContent),Array.from(stop.a));assert.equal($('heading').textContent,'Spørg Mea');
   const btn=$('answers').children[choice];events.length=0;const pending=btn.onclick();await btn.onclick();
   assert.equal(btn.classList.contains('correct'),correct);assert.equal(btn.classList.contains('incorrect'),!correct);
   assert.equal($('feedback').textContent,correct?'★ Rigtigt! ★':'Ikke helt rigtigt. Det rigtige svar er: '+stop.a[stop.correct]);
@@ -38,4 +38,4 @@ async function simulate(select){
  ['Faren',3,'Du elsker Mensa (meta som du kalder det 🤦)\n\nHvad har jeg fået på min seneste IQ-test?',['95','132','112'],2]
  ]));assert.equal(route[1].illustration,'nuggets');$('answers').children[0].onclick();assert.equal(positions.at(-1),0);assert.equal($('roll').textContent,'Rul med Tha ternings');assert.equal($('roll').disabled,false);assert.equal($('modal').hidden,true);
 }
-(async()=>{for(let i=0;i<3;i++)await simulate(()=>i);for(let count=0;count<=5;count++)await simulate((s,i)=>i<count?s.correct:(s.correct+1)%3);console.log('PASS: all 15 numeric answers, five landings, return to START, six score thresholds, restart, intro gate and fullscreen controls (mocked)');})().catch(e=>{console.error(e);process.exitCode=1});
+(async()=>{for(let i=0;i<3;i++)await simulate(()=>i);for(let count=0;count<=5;count++)await simulate((s,i)=>i<count?s.correct:(s.correct+1)%3);console.log('PASS: all 15 answers without prefixes, five landings, return to START, six score thresholds, restart, intro gate and fullscreen controls (mocked)');})().catch(e=>{console.error(e);process.exitCode=1});

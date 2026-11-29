@@ -26,7 +26,7 @@
  }
  function openQuestion(stop){
   phase='question';modal.classList.remove('closing','victory');$('counter').textContent='Spørgsmål '+(turn+1)+' af '+route.length;$('heading').textContent='Spørg Mea';$('theme').textContent=(stop.icon||'✦')+' '+stop.name;$('question').textContent=stop.q;E.questionArt(stop);$('feedback').textContent='';$('feedback').classList.remove('answerCorrect29','answerWrong29');answers.replaceChildren();
-  stop.a.forEach((answer,i)=>{const b=document.createElement('button');b.type='button';b.textContent=(i+1)+'. '+answer;b.onclick=()=>choose(stop,i,b);answers.append(b)});
+  stop.a.forEach((answer,i)=>{const b=document.createElement('button');b.type='button';b.textContent=answer;b.onclick=()=>choose(stop,i,b);answers.append(b)});
   E.clearModalFx();modal.hidden=false;A.questionTheme();E.modalBurst('open');setTimeout(()=>{if(phase==='question')A.voice('hey')},900);
   setTimeout(()=>{if(phase==='question')answers.firstElementChild?.focus({preventScroll:true})},650);scheduleIdle()
  }
