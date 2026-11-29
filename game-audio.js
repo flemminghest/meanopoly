@@ -92,13 +92,14 @@ function stopVoice(){
  if(voiceNow){voiceNow.stop();voiceNow=null}
  lastEnd=-Infinity;rampMusic(.34);
 }
-function voice(group){
+function voice(group,selection=null){
  if(muted||!gameStarted||document.hidden)return;
  const now=performance.now();
- if(voiceNow||now-lastEnd<320){pending={group,expires:now+2300};if(!voiceNow){clearTimeout(voiceTimer);voiceTimer=setTimeout(flush,Math.max(0,320-(now-lastEnd)))}return}
+ if(voiceNow||now-lastEnd<320){pending={group,selection,expires:now+2300};if(!voiceNow){clearTimeout(voiceTimer);voiceTimer=setTimeout(flush,Math.max(0,320-(now-lastEnd)))}return}
  const clips=group==='wrong'?[$('wrong').getAttribute('src')]:pool[group];
  if(!clips?.length||!clips[0])return;
- let n=Math.floor(Math.random()*clips.length);if(clips.length>1&&n===lastVoice[group])n=(n+1)%clips.length;lastVoice[group]=n;
+ let n=selection?.index??Math.floor(Math.random()*clips.length);if(!selection&&clips.length>1&&n===lastVoice[group])n=(n+1)%clips.length;lastVoice[group]=n;
+ const rate=selection?.rate??1;
  const url=clips[n];pending=null;clearTimeout(voiceTimer);
  const token=++voiceToken,job={stop:()=>{}};voiceNow=job;rampMusic(.12,180);
  const active=()=>token===voiceToken&&voiceNow===job&&!muted;
@@ -108,7 +109,7 @@ function voice(group){
   console.warn('Mea voice: media fallback',error);
   voicePlayer.onended=finish;voicePlayer.onerror=finish;
   job.stop=()=>{voicePlayer.onended=null;voicePlayer.onerror=null;voicePlayer.pause()};
-  voicePlayer.src=url;voicePlayer.volume=group==='wrong'?.72:.95;
+  voicePlayer.src=url;voicePlayer.playbackRate=rate;voicePlayer.volume=group==='wrong'?.72:.95;
   voicePlayer.play().catch(error=>{console.warn('Mea voice playback blocked',error);finish()});
  }
  voiceWatchdog=setTimeout(finish,10000);
@@ -116,14 +117,25 @@ function voice(group){
  ctx.resume().then(()=>decodeVoice(url)).then(buffer=>{
   if(!active())return;
   if(ctx.state!=='running')throw Error('Audio context not running');
-  const source=ctx.createBufferSource(),gain=ctx.createGain();source.buffer=buffer;gain.gain.value=group==='wrong'?.95:1.25;source.connect(gain).connect(sfxBus);
+  const source=ctx.createBufferSource(),gain=ctx.createGain();source.buffer=buffer;source.playbackRate.value=rate;gain.gain.value=group==='wrong'?.95:1.25;source.connect(gain).connect(sfxBus);
   job.stop=()=>{source.onended=null;try{source.stop()}catch{}source.disconnect();gain.disconnect()};
   source.onended=finish;source.start();
  }).catch(fallback);
 }
-// Start a personal reaction immediately for each reveal, without queued voices overlapping it.
-function scoreVoice(ok,index){stopVoice();voice(ok?(index===5?'laughter':index%2===0?'laughter':'anime gasp'):'wrong')}
-function flush(){const p=pending;pending=null;if(p&&p.expires>=performance.now())voice(p.group)}
+// Alternate enthusiastic laughter and surprise recordings, exhausting the six clips before repeating.
+// No neutral "okay" for correct answers. The single disappointed recording is gently varied.
+let positiveReaction=0,negativeReaction=0;
+function nextReaction(ok){
+ if(!ok){const rates=[.96,1.04,.93,1.07,1];return {group:'wrong',index:0,rate:rates[negativeReaction++%rates.length]}}
+ const groups=['laughter','anime gasp'].filter(g=>pool[g]?.length);
+ const clips=[];
+ const count=Math.max(0,...groups.map(g=>pool[g].length));
+ for(let i=0;i<count;i++)for(const group of groups)if(pool[group][i])clips.push({group,index:i,rate:1});
+ return clips.length?clips[positiveReaction++%clips.length]:{group:'laughter',index:0,rate:1};
+}
+function answerVoice(ok){const reaction=nextReaction(ok);stopVoice();voice(reaction.group,reaction)}
+function scoreVoice(ok,index){answerVoice(ok)}
+function flush(){const p=pending;pending=null;if(p&&p.expires>=performance.now())voice(p.group,p.selection)}
 function toggleMusic(){musicMuted=!musicMuted;$('musicMute').textContent=musicMuted?'♫ Musik fra':'♫ Musik til';$('musicMute').setAttribute('aria-pressed',String(musicMuted));if(musicMuted)music.pause();else if(gameStarted)init()}
 function toggleSfx(){muted=!muted;$('mute').textContent=muted?'🔇 Lyde fra':'🔊 Lyde til';$('mute').setAttribute('aria-pressed',String(muted));if(sfxBus&&ctx)sfxBus.gain.setTargetAtTime(muted?0:.72,ctx.currentTime,.025);if(muted)stopVoice();else if(gameStarted){init();voice('hello')}}
 function replaceMusic(file){if(!file)return;music.pause();if(localMusicUrl)URL.revokeObjectURL(localMusicUrl);localMusicUrl=URL.createObjectURL(file);if(musicSelect&&!Array.from(musicSelect.options).some(o=>o.value==='custom')){const opt=document.createElement('option');opt.value='custom';opt.textContent='Egen musik';musicSelect.append(opt)}selectMusic('custom',localMusicUrl);if(musicSelect){musicSelect.onchange=()=>{if(musicSelect.value==='custom'&&localMusicUrl)selectMusic('custom',localMusicUrl);else if(musicSelect.value==='custom')$('file').click();else selectMusic(musicSelect.value)}}}
@@ -141,5 +153,5 @@ function unlockAudio(){if(gameStarted&&ctx&&ctx.state!=='running')ctx.resume().c
 document.addEventListener('pointerdown',unlockAudio,{passive:true});
 document.addEventListener('keydown',unlockAudio);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)unlockAudio()});
-return {init,voice,stopVoice,toggleMusic,toggleSfx,replaceMusic,click,pass,diceRattle,diceResult,hopSound,hopImpact,footstep,land,nugFall,nugLand,nugPoof,questionSound,questionTheme,answer,close,fanfare,bell,scoreBuild,scoreTick,scorePrelude,scoreAnticipation,scoreMiss,scoreLastDrum,scoreVoice,finaleMusic,scoreResult,candyFirework};
+return {init,voice,stopVoice,toggleMusic,toggleSfx,replaceMusic,click,pass,diceRattle,diceResult,hopSound,hopImpact,footstep,land,nugFall,nugLand,nugPoof,questionSound,questionTheme,answer,close,fanfare,bell,scoreBuild,scoreTick,scorePrelude,scoreAnticipation,scoreMiss,scoreLastDrum,answerVoice,scoreVoice,finaleMusic,scoreResult,candyFirework};
 })();
