@@ -131,8 +131,24 @@ function scoreResult(ok,points=ok?3:0){
   bell(notes.at(-1),.85,.022,1.28);
  }
 }
-function candyFirework(){noise(.22,.06,2500,0,'bandpass',420);[784,1047,1319,1568].forEach((f,i)=>bell(f,.42,.043,i*.065))}
+function candyFirework(){noise(.22,.046,2500,0,'bandpass',420);[784,1047,1319,1568].forEach((f,i)=>bell(f,.42,.031,i*.065));slide(310,130,.13,.025);bell(2093,.28,.013,.21)}
 
+// Short finale cues, deliberately quieter than the voice and the acoustic roll.
+function outroCue(kind,index=0){
+ if(muted||!ctx)return;
+ const root=[523,587,659,698,784][index%5];
+ switch(kind){
+  case 'home':slide(260,390,.26,.025);[523,659,784].forEach((f,j)=>bell(f,.5,.025,j*.105));break;
+  case 'stage':noise(.36,.025,750,0,'bandpass',2500);[392,523,659,784].forEach((f,j)=>bell(f,.55,.019,j*.10));break;
+  case 'markers':for(let j=0;j<5;j++)bell(660+j*70,.18,.016,j*.085);break;
+  case 'reveal':noise(.11,.022,2100,0,'bandpass',750);bell(root*2,.24,.018,.02);break;
+  case 'right':bell(root*2,.42,.022,.03);bell(root*2.5,.38,.015,.15);break;
+  case 'wrong':slide(410,240,.29,.020);bell(330,.43,.015,.06);break;
+  case 'pause':noise(.24,.018,850,0,'bandpass',240);break;
+  case 'endWin':[784,1047,1319].forEach((f,j)=>bell(f,.48,.017,j*.12));break;
+  case 'endLoss':[523,392].forEach((f,j)=>bell(f,.55,.013,j*.20));break;
+ }
+}
 function diceRattle(){noise(.065,.05,850,0,'bandpass',400);tone(190+Math.random()*210,.065,.025)}
 function chime(){[72,76,79,84].forEach((n,i)=>tone(440*2**((n-69)/12),.38,.07,i*.09))}
 function rampMusic(value,ms=240){
@@ -226,5 +242,5 @@ function unlockAudio(){if(gameStarted&&ctx&&ctx.state!=='running')ctx.resume().c
 document.addEventListener('pointerdown',unlockAudio,{passive:true});
 document.addEventListener('keydown',unlockAudio);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)unlockAudio()});
-return {init,voice,stopVoice,toggleMusic,toggleSfx,replaceMusic,click,pass,diceRattle,diceResult,hopSound,hopImpact,footstep,land,nugFall,nugLand,nugPoof,questionSound,questionTheme,answer,close,fanfare,bell,scoreBuild,scoreTick,scorePrelude,scoreAnticipation,scoreMiss,scoreLastDrum,answerVoice,scoreVoice,greetVoice,finaleVoice,finaleMusic,scoreResult,candyFirework};
+return {init,voice,stopVoice,toggleMusic,toggleSfx,replaceMusic,click,pass,diceRattle,diceResult,hopSound,hopImpact,footstep,land,nugFall,nugLand,nugPoof,questionSound,questionTheme,answer,close,fanfare,bell,scoreBuild,scoreTick,scorePrelude,scoreAnticipation,scoreMiss,scoreLastDrum,answerVoice,scoreVoice,greetVoice,finaleVoice,finaleMusic,scoreResult,candyFirework,outroCue};
 })();

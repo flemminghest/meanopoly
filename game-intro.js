@@ -16,7 +16,9 @@ function introOverture(){
  melody.forEach((n,i)=>pan(n,start+i*.32,.09+i*.001,.55));
  for(let i=0;i<20;i++){const chord=chords[Math.floor(i/4)];const t=start+i*beat;pan(chord[0]-12,t,.10,.45);chord.slice(1).forEach((n,j)=>pan(n,t+.16+j*.025,.033,.55))}
  [60,64,67,72,76,79,84].forEach((n,i)=>pan(n,start+8.85+i*.045,.085,1.05));
- musicBus.gain.setValueAtTime(.72,start+8.15);musicBus.gain.linearRampToValueAtTime(0,start+10.05);
+ // Lower the background before the final logo and let the last notes dissolve.
+ musicBus.gain.setValueAtTime(.72,start+7.05);musicBus.gain.linearRampToValueAtTime(.18,start+8.25);musicBus.gain.linearRampToValueAtTime(.035,start+9.35);musicBus.gain.linearRampToValueAtTime(0,start+10.02);
+ effectsBus.gain.setValueAtTime(.85,start+8.75);effectsBus.gain.linearRampToValueAtTime(.35,start+9.65);effectsBus.gain.linearRampToValueAtTime(0,start+10.22);
  // Musical accents synchronized with the flowers, winks, thumbs-up and sign.
  for(const [at,notes] of [[.35,[84,88,91]],[1.65,[79,84,88]],[2.9,[88,91]],[4.15,[84,91]],[5.3,[86,89,93]],[6.4,[79,84,88,91,96]],[7.1,[91,96]],[8.05,[67,72,76,79,84]],[9.35,[84,88,91,96]]])notes.forEach((n,j)=>pan(n,start+at+j*.055,.10,.55,effectsBus));
  // Separate sound effects: soft movement, sparkling magic and the final logo fanfare.
@@ -28,7 +30,11 @@ function introOverture(){
   g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(volume,t+d*.22);g.gain.exponentialRampToValueAtTime(.0001,t+d);
   s.connect(filter).connect(g).connect(effectsBus);s.start(t);s.stop(t+d+.01);
  }
- [[.18,.58,.12,450,2200],[2.85,.55,.10,700,2800],[6.15,.48,.22,750,4500],[8.08,.62,.18,500,3400],[9.3,.52,.11,1600,6000]].forEach(a=>whoosh(...a));
+ [[.18,.58,.12,450,2200],[.95,.28,.045,1600,4300],[2.85,.55,.10,700,2800],[4.05,.25,.045,1000,3100],[5.65,.32,.045,2200,800],[6.15,.48,.22,750,4500],[6.45,.24,.14,3900,1000],[7.25,.42,.055,1000,3600],[8.08,.62,.18,500,3400],[8.78,.30,.085,1800,600],[9.3,.52,.11,1600,6000]].forEach(a=>whoosh(...a));
+ // Tiny candy pops, flutter chimes, wink sparkle and the logo's soft landing.
+ for(const [at,n] of [[.62,84],[1.12,88],[1.45,79],[1.96,86],[2.35,91],[3.22,76],[3.85,81],[4.45,88],[5.15,84],[5.72,91],[6.55,96],[7.4,88],[7.76,93],[8.42,72],[8.8,84],[9.52,91]])pan(n,start+at,.042,.25,effectsBus);
+ [91,96,100].forEach((n,j)=>pan(n,start+6.65+j*.065,.075,.36,effectsBus));
+ [60,67,72].forEach((n,j)=>pan(n,start+8.42+j*.055,.08,.42,effectsBus));
  for(const at of [2.1,6.35,8.25])for(let j=0;j<8;j++)pan(79+j*2,start+at+j*.06,.065,.32,effectsBus);
  [67,72,76,79,84,88].forEach((n,j)=>pan(n,start+8.65+j*.09,.12,.85,effectsBus));
  let stopped=false,closeTimer=null;

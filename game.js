@@ -55,7 +55,7 @@
   }catch(e){fail(e)}
  }
  async function finale(){
-  phase='returning';stopIdle();
+  phase='returning';stopIdle();A.stopVoice();A.finaleMusic(true);
   $('status').textContent='Mea går tilbage til START…';
   rollButton.textContent='På vej til START…';
   for(let step=0;pos!==0;step++){
@@ -65,7 +65,7 @@
   }
   phase='revealing';
   const reduced=typeof window.matchMedia==='function'&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  A.stopVoice();A.finaleMusic(true);
+  A.stopVoice();A.outroCue('home');
   $('status').textContent='Mea er tilbage på START… Hvad mon resultatet bliver?';
   rollButton.textContent='Vent på resultatet…';
   E.finaleFocus(pos,true);await E.wait(2350);A.scorePrelude(reduced);await E.wait(4200);E.finaleFocus(pos,false);
@@ -79,21 +79,21 @@
   feedback.textContent='';
   answers.replaceChildren();
   modal.classList.add('victory','scoreSuspense36');
-  E.startScoreStage();modal.hidden=false;
+  E.startScoreStage();modal.hidden=false;A.outroCue('stage');
   A.scoreBuild(reduced);
   await E.wait(3900);
   let revealed=0;
   result.textContent='0 / '+route.length+' point';E.scorePulse(0);
   const markers=document.createElement('div');markers.className='finalScoreMarks39';markers.setAttribute('aria-label','Svar afsløres ét ad gangen');
   const dots=answerHistory.map(()=>{const dot=document.createElement('span');dot.textContent='?';dot.className='finalScoreMark39';markers.append(dot);return dot});
-  answers.append(markers);
+  answers.append(markers);A.outroCue('markers');
   await E.wait(1150);
   for(let i=0;i<answerHistory.length;i++){
    const ok=answerHistory[i],dot=dots[i];
    feedback.textContent='Hvad mon det næste svar giver…';
    dot.classList.add('anticipating39');E.scoreMood('wait');A.scoreAnticipation(i,reduced);
    await E.wait(i===answerHistory.length-1?2450:1550);
-   dot.classList.remove('anticipating39');dot.classList.add(ok?'right39':'wrong39');dot.textContent=ok?'✓':'×';
+   dot.classList.remove('anticipating39');dot.classList.add(ok?'right39':'wrong39');dot.textContent=ok?'✓':'×';A.outroCue('reveal',i);A.outroCue(ok?'right':'wrong',i);
    if(ok){revealed++;result.textContent=revealed+' / '+route.length+' point';E.scorePulse(revealed);A.scoreTick(revealed)}
    else{A.scoreMiss(i)}
    E.scoreMood(ok?'right':'wrong');A.scoreVoice(ok,i);
@@ -101,7 +101,7 @@
    await E.wait(2400);
   }
   feedback.textContent='Og det endelige resultat er…';E.scoreMood('wait');
-  A.scoreLastDrum(reduced);await E.wait(2900);
+  A.outroCue('pause');A.scoreLastDrum(reduced);await E.wait(2900);
   result.textContent='Du fik '+score+' af '+route.length+' rigtige!';
   rollButton.textContent='Gennemført!';
   const good=score>=3;
@@ -111,6 +111,7 @@
   E.scoreMood(good?'win':'loss');E.finalScoreReveal();A.scoreResult(good,score);A.finaleVoice(good,score);
   if(good){E.modalBurst('victory');await E.candyFireworks(true)}
   else{await E.candyFireworks(false)}
+  A.outroCue(good?'endWin':'endLoss');
   const replay=document.createElement('button');replay.type='button';replay.textContent='Spil igen ✨';replay.onclick=restart;answers.append(replay);modal.classList.add('victory');modal.hidden=false;phase='finished';E.enableScoreClick(clickMea);setTimeout(()=>{if(phase==='finished')replay.focus({preventScroll:true})},600)
  }
  function restart(){if(phase!=='finished')return;stopIdle();A.stopVoice();A.finaleMusic(false);A.click();modal.hidden=true;modal.classList.remove('victory','closing','scoreSuspense36','scoreGood36','scoreLow36');E.endScoreStage();E.clearModalFx();turn=0;pos=0;score=0;answerHistory=[];started=false;E.reset();E.position(0,false);progress();phase='ready';enableMea(true);lastMeaClick=-Infinity;$('status').textContent='Klar til en ny magisk omgang?';rollButton.textContent='Rul med Tha ternings';rollButton.disabled=false;rollButton.focus({preventScroll:true});scheduleIdle()}
