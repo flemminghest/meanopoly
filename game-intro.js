@@ -46,7 +46,7 @@ function introOverture(){
  return {context:c,resume:()=>c.resume().catch(()=>{}),stop};
 }
 
-window.MeaIntro=function(onPlay,onTest){
+window.MeaIntro=function(onPlay){
  const main=document.querySelector('main'),source=$('meaSprite');
  const root=document.createElement('section');root.className='meaIntro heroIntro26';root.setAttribute('role','dialog');root.setAttribute('aria-modal','true');root.setAttribute('aria-label','Velkommen til MeaNopoli');
  root.innerHTML=`<div class="introSky" aria-hidden="true"><div class="introRainbow"></div><div class="heroSun"></div></div>
@@ -62,7 +62,7 @@ window.MeaIntro=function(onPlay,onTest){
  <path d="M16 104 Q14 110 17 116 M25 91 L24 98" fill="none" stroke="#ffe4bb" stroke-linecap="round" stroke-width="1.8"/></g></svg>
  </div><div class="heroTwinkle" aria-hidden="true">✦</div></div>
  <div class="heroReveal"><div class="heroSign heroBoardLogo46"><h1><img src="./intro-logo.svg?v=4.6" alt="MeaNopoli"></h1><p>Et magisk eventyr venter!</p></div></div><button class="introPlay heroPlay28" type="button" hidden>SPIL <span aria-hidden="true">★</span></button></div>
- <div class="heroBurst" aria-hidden="true"></div><section class="introFinaleTests42" aria-label="Test af afslutning"><strong>Test afslutningen direkte</strong><div class="introFinaleGrid42"><button type="button" data-finale-score="0">0 point</button><button type="button" data-finale-score="1">1 point</button><button type="button" data-finale-score="2">2 point</button><button type="button" data-finale-score="3">3 point</button><button type="button" data-finale-score="4">4 point</button><button type="button" data-finale-score="5">5 point</button></div></section><div class="introControls"><button type="button" id="introFull" aria-pressed="false">⛶ Fuld skærm</button><button type="button" class="introSkip">Spring intro over</button></div>`;
+ <div class="heroBurst" aria-hidden="true"></div><div class="introControls"><button type="button" id="introFull" aria-pressed="false">⛶ Fuld skærm</button><button type="button" class="introSkip">Spring intro over</button></div>`;
  document.body.append(root);main.inert=true;
  root.querySelector('.heroOriginal').src=source.src;root.querySelector('.heroWink').src=blinkArt;root.querySelector('.heroBlink30').src=blinkArt;
 
@@ -101,7 +101,7 @@ window.MeaIntro=function(onPlay,onTest){
    startGate.hidden=false;overture.resume().then(()=>{if(overture.context.state==='running')run()});
   }catch(e){console.warn('Intro audio unavailable',e);run()}
  }
- function unlock(e){if(finished||closed||running||e.target===skip||e.target?.closest?.('[data-finale-score]'))return;startAudio()}
+ function unlock(e){if(finished||closed||running||e.target===skip)return;startAudio()}
  startGate.onclick=startAudio;
  root.addEventListener('pointerdown',unlock);root.addEventListener('keydown',e=>{if(e.key!=='Escape'&&e.key!=='Tab')unlock(e)});
  function closeIntro(){
@@ -110,9 +110,6 @@ window.MeaIntro=function(onPlay,onTest){
  }
  skip.onclick=()=>{overture?.stop(.55);reveal()};
  play.onclick=()=>{if(closeIntro())return onPlay()};
- for(const button of root.querySelectorAll('[data-finale-score]')){
-  button.onclick=()=>{const count=Number(button.dataset.finaleScore);if(typeof onTest==='function'&&Number.isInteger(count)&&count>=0&&count<=5&&closeIntro())return onTest(count)};
- }
  root.addEventListener('keydown',e=>{if(e.key==='Tab'){
    const buttons=[...root.querySelectorAll('button:not([hidden]):not([disabled])')];
    if(!buttons.length)return;
