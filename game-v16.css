@@ -426,15 +426,6 @@
 @media(max-width:540px),(max-height:570px){.modal.finalStage41 .panel{padding:7px;border-width:3px}.modal.finalStage41 .panel h2{font-size:clamp(15px,4.4vmin,25px)}.modal.finalStage41 .panel .stars{font-size:10px;margin:0}.modal.finalStage41 .panel #question{margin:5px 0}.modal.finalStage41 .panel #feedback{min-height:2em}.modal.finalStage41 .panel .answers button{min-height:25px;padding:5px;font-size:11px}.modal.finalStage41 #answers:has(.finalScoreMarks39){gap:4px}}
 @media(prefers-reduced-motion:reduce){.scoreSprite41,.modal.finalStage41 #question.finalResultPop41{animation:none!important}.modal.finalStage41,.modal.finalStage41 .panel{transition:none!important}}
 
-/* Direct finale test controls: available from the first intro frame. */
-.introFinaleTests42{position:absolute;z-index:20;left:max(12px,env(safe-area-inset-left));top:max(12px,env(safe-area-inset-top));width:min(270px,44vw);padding:9px 11px 11px;box-sizing:border-box;border:2px solid #fff2bd;border-radius:17px;background:linear-gradient(155deg,#fff9e8f5,#f9def4f5);box-shadow:0 4px 0 #c490b0,0 7px 18px #6d40614d;text-align:center;color:#713856;pointer-events:auto}
-.introFinaleTests42 strong{font-size:clamp(10px,1.8vw,15px);display:block;margin-bottom:7px;line-height:1.15}
-.introFinaleGrid42{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
-.introFinaleGrid42 button{border:1px solid #fff5d5;border-radius:9px;padding:7px 2px;min-height:32px;background:linear-gradient(#fff5d5,#ffd57c);box-shadow:0 2px 0 #c68b64;color:#75425a;font-size:clamp(10px,1.6vw,13px);font-weight:900;cursor:pointer;white-space:nowrap}
-.introFinaleGrid42 button:hover{filter:brightness(1.1)}
-.heroIntro26 .introControls{left:min(300px,49vw);z-index:21}
-@media(max-width:540px){.introFinaleTests42{width:46vw;padding:6px}.introFinaleGrid42{gap:3px}.introFinaleGrid42 button{min-height:29px;padding:4px 1px}.heroIntro26 .introControls{right:8px;top:10px;gap:5px}.heroIntro26 .introControls button{font-size:11px;padding:7px 9px}}
-
 /* Expressive finale reactions; original sprite and wave pose remain unchanged. */
 .scoreEmote43{position:absolute;z-index:3;top:20%;right:2%;font-size:clamp(19px,5vmin,44px);pointer-events:none;filter:drop-shadow(0 0 8px #fff6a8);opacity:0}
 .scoreEmote43.emotePop43{animation:emote43 1.8s ease-out both}
