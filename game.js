@@ -115,10 +115,18 @@
   const replay=document.createElement('button');replay.type='button';replay.textContent='Spil igen ✨';replay.onclick=restart;answers.append(replay);modal.classList.add('victory');modal.hidden=false;phase='finished';E.enableScoreClick(clickMea);setTimeout(()=>{if(phase==='finished')replay.focus({preventScroll:true})},600)
  }
  function restart(){if(phase!=='finished')return;stopIdle();A.stopVoice();A.finaleMusic(false);A.click();modal.hidden=true;modal.classList.remove('victory','closing','scoreSuspense36','scoreGood36','scoreLow36');E.endScoreStage();E.clearModalFx();turn=0;pos=0;score=0;answerHistory=[];started=false;E.reset();E.position(0,false);progress();phase='ready';enableMea(true);lastMeaClick=-Infinity;$('status').textContent='Klar til en ny magisk omgang?';rollButton.textContent='Rul med Tha ternings';rollButton.disabled=false;rollButton.focus({preventScroll:true});scheduleIdle()}
- E.init();E.position(0,false);progress();if(!valid){phase='error';rollButton.disabled=true;$('status').textContent='Konfigurationen skal have fem gyldige spørgsmål og terningkast.'}else {phase='intro';rollButton.disabled=true;window.MeaIntro(()=>{phase='ready';enableMea(true);rollButton.disabled=false;A.init();A.voice('hello');started=true;rollButton.focus({preventScroll:true});scheduleIdle()})}
+ E.init();E.position(0,false);progress();if(!valid){phase='error';rollButton.disabled=true;$('status').textContent='Konfigurationen skal have fem gyldige spørgsmål og terningkast.'}else {phase='intro';rollButton.disabled=true;window.MeaIntro(()=>{phase='ready';enableMea(true);rollButton.disabled=false;A.init();A.voice('hello');started=true;rollButton.focus({preventScroll:true});scheduleIdle()},count=>{if(phase!=='intro')return;phase='ready';return testFinale(count)})}
  const gear=$('settingsToggle'),settings=$('settingsPanel'),settingsClose=$('settingsClose');
- function setSettings(open,restore=false){settings.hidden=!open;gear.setAttribute('aria-expanded',String(open));if(open)settingsClose.focus({preventScroll:true});else if(restore)gear.focus({preventScroll:true})}
+ function setSettings(open,restore=false){settings.hidden=!open;for(let i=0;i<=route.length;i++){const testButton=$('testFinale'+i);if(testButton)testButton.disabled=phase!=='ready'||turn!==0;}gear.setAttribute('aria-expanded',String(open));if(open)settingsClose.focus({preventScroll:true});else if(restore)gear.focus({preventScroll:true})}
  gear.onclick=()=>{A.click();setSettings(settings.hidden,!settings.hidden)};settingsClose.onclick=()=>{A.click();setSettings(false,true)};
+ async function testFinale(count){
+  if(phase!=='ready'||turn!==0||!valid||!Number.isInteger(count)||count<0||count>route.length)return;
+  phase='returning';enableMea(false);stopIdle();setSettings(false);rollButton.disabled=true;A.init();A.click();
+  answerHistory=route.map((_,i)=>[0,2,4,1,3].slice(0,count).includes(i));
+  score=count;turn=route.length;pos=0;E.position(0,false);progress();
+  try{await finale()}catch(e){fail(e)}
+ }
+ for(let i=0;i<=route.length;i++){const testButton=$('testFinale'+i);if(testButton)testButton.onclick=()=>testFinale(i);}
  document.addEventListener('pointerdown',e=>{if(!settings.hidden&&!settings.contains(e.target)&&!gear.contains(e.target))setSettings(false)});
  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!settings.hidden){e.preventDefault();setSettings(false,true)}});
  rollButton.onclick=()=>{setSettings(false);return roll()};$('mute').onclick=A.toggleSfx;$('musicMute').onclick=A.toggleMusic;
